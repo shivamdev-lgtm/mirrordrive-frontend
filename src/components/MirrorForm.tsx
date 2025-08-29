@@ -4,16 +4,42 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, Globe, Film, Music } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Download, Globe, Film, Music, FolderTree, Archive, Package } from "lucide-react";
 
 export const MirrorForm = () => {
   const [url, setUrl] = useState("");
   const [mirrorType, setMirrorType] = useState("");
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+  const [archiveMode, setArchiveMode] = useState("none");
+
+  // Mock torrent files for demonstration
+  const mockTorrentFiles = [
+    "Movie.mkv (4.2 GB)",
+    "Subtitles/English.srt (45 KB)",
+    "Subtitles/Spanish.srt (42 KB)", 
+    "Sample/sample.mkv (15 MB)",
+    "Info.txt (1 KB)"
+  ];
+
+  const handleFileSelect = (filename: string, checked: boolean) => {
+    if (checked) {
+      setSelectedFiles([...selectedFiles, filename]);
+    } else {
+      setSelectedFiles(selectedFiles.filter(f => f !== filename));
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Handle form submission
-    console.log("Mirror request:", { url, mirrorType });
+    console.log("Mirror request:", { 
+      url, 
+      mirrorType, 
+      selectedFiles: mirrorType === "torrent" ? selectedFiles : undefined,
+      archiveMode 
+    });
   };
 
   return (
@@ -76,11 +102,75 @@ export const MirrorForm = () => {
             </Select>
           </div>
 
+          {/* File Selection for Torrents */}
+          {mirrorType === "torrent" && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <FolderTree className="h-4 w-4 text-primary" />
+                <Label className="text-sm font-medium">Select Files to Download</Label>
+              </div>
+              <Card className="glass-subtle p-4 max-h-48 overflow-y-auto">
+                <div className="space-y-3">
+                  {mockTorrentFiles.map((file, index) => (
+                    <div key={index} className="flex items-center space-x-3">
+                      <Checkbox
+                        id={`file-${index}`}
+                        checked={selectedFiles.includes(file)}
+                        onCheckedChange={(checked) => handleFileSelect(file, checked as boolean)}
+                      />
+                      <Label
+                        htmlFor={`file-${index}`}
+                        className="text-sm text-muted-foreground cursor-pointer flex-1"
+                      >
+                        {file}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          )}
+
+          {/* Archive Options */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Archive className="h-4 w-4 text-primary" />
+              <Label className="text-sm font-medium">Archive Options</Label>
+            </div>
+            <RadioGroup 
+              value={archiveMode} 
+              onValueChange={setArchiveMode}
+              className="grid grid-cols-1 gap-3"
+            >
+              <div className="flex items-center space-x-3 p-3 glass-subtle rounded-lg">
+                <RadioGroupItem value="none" id="none" />
+                <Label htmlFor="none" className="text-sm cursor-pointer flex items-center gap-2">
+                  <Package className="h-4 w-4" />
+                  Keep original format
+                </Label>
+              </div>
+              <div className="flex items-center space-x-3 p-3 glass-subtle rounded-lg">
+                <RadioGroupItem value="extract" id="extract" />
+                <Label htmlFor="extract" className="text-sm cursor-pointer flex items-center gap-2">
+                  <FolderTree className="h-4 w-4" />
+                  Extract archives (.zip, .rar, etc.)
+                </Label>
+              </div>
+              <div className="flex items-center space-x-3 p-3 glass-subtle rounded-lg">
+                <RadioGroupItem value="compress" id="compress" />
+                <Label htmlFor="compress" className="text-sm cursor-pointer flex items-center gap-2">
+                  <Archive className="h-4 w-4" />
+                  Compress to .zip
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+
           <Button 
             type="submit" 
             variant="premium"
             className="w-full font-medium"
-            disabled={!url || !mirrorType}
+            disabled={!url || !mirrorType || (mirrorType === "torrent" && selectedFiles.length === 0)}
           >
             Start Mirroring
           </Button>
