@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator 
 } from "@/components/ui/dropdown-menu";
-import { Settings, User, LogOut, Crown } from "lucide-react";
+import { Settings, User, LogOut, Crown, CreditCard } from "lucide-react";
 
 export const Header = () => {
   return (
@@ -49,13 +49,13 @@ export const Header = () => {
                   <span>Profile</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="hover:bg-white/10">
-                  <Settings className="mr-2 h-4 w-4" />
+                  <CreditCard className="mr-2 h-4 w-4" />
                   <span>Account Settings</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-white/10" />
                 <DropdownMenuItem className="hover:bg-destructive/20 text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Sign out</span>
+                  <span>Logout</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
