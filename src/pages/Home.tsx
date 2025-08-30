@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Crown, Download, Share2, Shield, Zap, Globe, ArrowRight, CheckCircle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Crown, Download, Share2, Shield, Zap, Globe, ArrowRight, CheckCircle, Play, FileVideo, FileText, Archive, ExternalLink } from "lucide-react";
 import heroBackground from "../assets/hero-bg.jpg";
 
 const Home = () => {
@@ -94,6 +95,107 @@ const Home = () => {
               <Button size="lg" variant="ghost" className="text-lg px-8 py-6">
                 View Demo
               </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Demo Section */}
+        <section className="container mx-auto px-6 py-20">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold mb-4">See It In Action</h2>
+            <p className="text-xl text-muted-foreground">Watch how easy it is to mirror any content</p>
+          </div>
+          
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Demo Video/Preview */}
+            <Card className="glass border-glass-border overflow-hidden group">
+              <div className="relative bg-gradient-to-br from-primary/20 to-primary-glow/20 aspect-video flex items-center justify-center">
+                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-smooth" />
+                <Button size="lg" variant="premium" className="relative z-10 scale-110 hover:scale-125 transition-bounce">
+                  <Play className="w-6 h-6 mr-2" />
+                  Watch Demo
+                </Button>
+                <div className="absolute bottom-4 left-4 right-4">
+                  <div className="bg-black/60 backdrop-blur-sm rounded-lg p-3">
+                    <div className="flex items-center justify-between text-white text-sm mb-2">
+                      <span>Mirroring: ubuntu-22.04.torrent</span>
+                      <span>87%</span>
+                    </div>
+                    <Progress value={87} className="h-2" />
+                  </div>
+                </div>
+              </div>
+            </Card>
+            
+            {/* Live Mirror Examples */}
+            <div className="space-y-4">
+              <h3 className="text-2xl font-bold mb-6">Live Mirror Examples</h3>
+              
+              {/* Example Mirror Items */}
+              {[
+                {
+                  name: "Ubuntu 22.04 LTS Desktop",
+                  size: "4.7 GB",
+                  type: "torrent",
+                  icon: Archive,
+                  progress: 100,
+                  status: "completed"
+                },
+                {
+                  name: "Documentary: Planet Earth II",
+                  size: "15.2 GB",
+                  type: "youtube",
+                  icon: FileVideo,
+                  progress: 73,
+                  status: "downloading"
+                },
+                {
+                  name: "Research Papers Collection",
+                  size: "892 MB",
+                  type: "direct",
+                  icon: FileText,
+                  progress: 100,
+                  status: "completed"
+                }
+              ].map((item, index) => (
+                <Card key={index} className="glass border-glass-border p-4 hover:elevation transition-smooth">
+                  <div className="flex items-center space-x-4">
+                    <div className={`p-2 rounded-lg ${item.status === 'completed' ? 'bg-success/20 text-success' : 'bg-primary/20 text-primary'}`}>
+                      <item.icon className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-medium text-sm">{item.name}</h4>
+                      <div className="flex items-center space-x-4 mt-2">
+                        <div className="flex-1">
+                          <Progress 
+                            value={item.progress} 
+                            className={`h-2 ${item.status === 'completed' ? '[&>div]:bg-success' : ''}`}
+                          />
+                        </div>
+                        <span className="text-xs text-muted-foreground">{item.size}</span>
+                        <Badge variant={item.status === 'completed' ? 'secondary' : 'outline'} className="text-xs">
+                          {item.status === 'completed' ? 'Ready' : `${item.progress}%`}
+                        </Badge>
+                      </div>
+                    </div>
+                    {item.status === 'completed' && (
+                      <Button size="sm" variant="outline">
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        Download
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              ))}
+              
+              <Card className="glass border-primary/30 bg-primary/5 p-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold gradient-primary bg-clip-text text-transparent mb-1">
+                    247.3 GB
+                  </div>
+                  <p className="text-sm text-muted-foreground">Successfully mirrored this month</p>
+                </div>
+              </Card>
             </div>
           </div>
         </section>
