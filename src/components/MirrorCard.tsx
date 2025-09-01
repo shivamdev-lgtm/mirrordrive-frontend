@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Share2, Download, Copy, Trash2, FileText, Film, Music, Archive } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface MirrorCardProps {
   id: string;
@@ -49,6 +50,7 @@ export const MirrorCard = ({
   shareUrl 
 }: MirrorCardProps) => {
   const [copied, setCopied] = useState(false);
+  const navigate = useNavigate();
 
   const handleCopyLink = () => {
     if (shareUrl) {
@@ -59,14 +61,14 @@ export const MirrorCard = ({
   };
 
   return (
-    <Card className="glass glass-hover transition-smooth p-4 space-y-4">
+    <Card className="glass glass-hover transition-smooth p-4 space-y-4 cursor-pointer" onClick={() => navigate(`/mirror/${id}`)}>
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1">
           <div className="p-2 rounded-lg bg-secondary/50">
             {getTypeIcon(type)}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-foreground truncate">{title}</h3>
+            <h3 className="font-medium text-foreground truncate hover:text-primary transition-smooth">{title}</h3>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="secondary" className="text-xs">
                 {type.toUpperCase()}
@@ -78,7 +80,7 @@ export const MirrorCard = ({
           </div>
         </div>
         
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
           {shareUrl && (
             <Button
               variant="ghost"
@@ -122,7 +124,10 @@ export const MirrorCard = ({
             variant="secondary"
             size="sm"
             className="w-full transition-smooth"
-            onClick={() => window.open(downloadUrl)}
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(downloadUrl);
+            }}
           >
             <Download className="h-4 w-4 mr-2" />
             Download from Google Drive
