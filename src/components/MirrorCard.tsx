@@ -6,6 +6,7 @@ import { Share2, Download, Copy, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Mirror, TaskStatus } from "@/models/Mirror";
 import { useNavigate } from "react-router-dom";
+import { timeAgo } from "@/lib/utils";
 
 // const getTypeIcon = (type: TaskType) => {
 //   switch (type) {
@@ -38,7 +39,16 @@ const getStatusColor = (status: TaskStatus) => {
 };
 
 export const MirrorCard = ({
-  mirror: { task_id, name, size_bytes, status, created_at_utc, upload_url },
+  mirror: {
+    task_id,
+    name,
+    size_bytes,
+    status,
+    created_at_utc,
+    upload_url,
+    progress_percentage,
+    speed,
+  },
 }: {
   mirror: Mirror;
 }) => {
@@ -76,7 +86,7 @@ export const MirrorCard = ({
               </span>
               <span className="text-xs text-muted-foreground">•</span>
               <span className="text-xs text-muted-foreground">
-                {created_at_utc}
+                {timeAgo(created_at_utc)}
               </span>
             </div>
           </div>
@@ -114,14 +124,14 @@ export const MirrorCard = ({
           </span>
           {status === TaskStatus.Downloading && (
             <span className="text-xs text-muted-foreground">
-              {(5000 / size_bytes) * 100}%
+              {progress_percentage ?? 0}%
             </span>
           )}
         </div>
 
         {status === TaskStatus.Downloading && (
           <Progress
-            value={(5000 / size_bytes) * 100}
+            value={progress_percentage ?? 0}
             className="h-1.5 bg-secondary/50"
           />
         )}
