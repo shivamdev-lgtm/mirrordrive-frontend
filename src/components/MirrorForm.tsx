@@ -28,12 +28,14 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MirrorRequestSchema } from "@/validations/MirrorRequests";
 import * as z from "zod";
+import { useNavigate } from "react-router-dom";
 
 type FormValues = z.infer<typeof MirrorRequestSchema>;
 
 export const MirrorForm = () => {
   const { mutateAsync } = useEnqueueMirrorMutation();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(MirrorRequestSchema),
@@ -46,7 +48,6 @@ export const MirrorForm = () => {
   });
 
   const onFormSubmit = async (values: FormValues) => {
-    console.log("Form Values:", values);
     try {
       const data = await mutateAsync({
         URL: values.URL,
@@ -58,6 +59,8 @@ export const MirrorForm = () => {
         description: data.status,
         variant: "default",
       });
+
+      navigate(`/mirrors/${data.task_id}`);
     } catch (error) {
       if (error instanceof AxiosError && error.status === 409) {
         toast({

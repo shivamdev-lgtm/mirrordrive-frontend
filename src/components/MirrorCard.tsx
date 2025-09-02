@@ -38,20 +38,16 @@ const getStatusColor = (status: TaskStatus) => {
 };
 
 export const MirrorCard = ({
-  name,
-  upload_id,
-  task_id,
-  created_at_utc,
-  size_bytes,
-  status: status,
-}: Mirror) => {
+  mirror: { task_id, name, size_bytes, status, created_at_utc, upload_url },
+}: {
+  mirror: Mirror;
+}) => {
   const [copied, setCopied] = useState(false);
-  const sharedURL = "https://drive.google.com/drive/folders/" + upload_id;
   const navigate = useNavigate();
 
   const handleCopyLink = () => {
-    if (upload_id) {
-      navigator.clipboard.writeText(sharedURL);
+    if (upload_url) {
+      navigator.clipboard.writeText(upload_url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -60,7 +56,7 @@ export const MirrorCard = ({
   return (
     <Card
       className="glass glass-hover transition-smooth p-4 space-y-4 cursor-pointer"
-      onClick={() => navigate(`/mirror/${task_id}`)}
+      onClick={() => navigate(`/mirrors/${task_id}`)}
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1">
@@ -87,7 +83,7 @@ export const MirrorCard = ({
         </div>
 
         <div className="flex items-center gap-1">
-          {sharedURL && (
+          {upload_url && (
             <Button
               variant="ghost"
               size="sm"
@@ -130,12 +126,12 @@ export const MirrorCard = ({
           />
         )}
 
-        {status === "completed" && sharedURL && (
+        {status === TaskStatus.Completed && upload_url && (
           <Button
             variant="secondary"
             size="sm"
             className="w-full transition-smooth"
-            onClick={() => window.open(sharedURL)}
+            onClick={() => window.open(upload_url)}
           >
             <Download className="h-4 w-4 mr-2" />
             Download from Google Drive

@@ -4,8 +4,20 @@ import { MirrorForm } from "../components/MirrorForm";
 import { MirrorGrid } from "../components/MirrorGrid";
 import heroBackground from "../assets/hero-bg.jpg";
 import { TaskStatus } from "@/models/Mirror";
+import { useAuth0 } from "@auth0/auth0-react";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
-const Dashboard = () => {
+export const Dashboard = () => {
+  const { isAuthenticated, isLoading } = useAuth0();
+  const navigation = useNavigate();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigation("/");
+    }
+  }, [isLoading, isAuthenticated, navigation]);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Background */}
@@ -45,5 +57,3 @@ const Dashboard = () => {
     </div>
   );
 };
-
-export default Dashboard;

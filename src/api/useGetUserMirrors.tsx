@@ -5,27 +5,37 @@ import {
 } from "@tanstack/react-query";
 import { useAxiosAuth } from "./client";
 import { AxiosError } from "axios";
-import { Mirror, TaskStatus } from "@/models/Mirror";
+import { IMirror, Mirror, TaskStatus } from "@/models/Mirror";
 
 interface MirrorsResponse {
-  mirrors: Mirror[];
+  data: { mirrors: Mirror[] };
+}
+
+interface IMirrorResponse {
+  mirrors: IMirror[];
 }
 
 export const useGetUserMirrors = (
   options: Partial<UseQueryOptions<MirrorsResponse, AxiosError>> = {},
-  status: TaskStatus[] = []
+  statusFilters: TaskStatus[] = []
 ): UseQueryResult<MirrorsResponse, AxiosError> => {
   const privateAxios = useAxiosAuth();
 
   const fetchMirrors = async (): Promise<MirrorsResponse> => {
     try {
-      const response = await privateAxios.get<MirrorsResponse>(
+      const response = await privateAxios.get<IMirrorResponse>(
         "/users/mirrors",
         {
-          params: status.length > 0 ? { status: status.join(",") } : {},
+          params:
+            statusFilters.length > 0 ? { status: statusFilters.join(",") } : {},
         }
       );
-      return response.data;
+      return {
+        data: {
+          ...response.data,
+          mirrors: response.data.mirrors.map((m) => new Mirror(m)),
+        },
+      };
     } catch (error) {
       console.error("Error fetching mirrors:", error);
       throw error;
@@ -33,7 +43,7 @@ export const useGetUserMirrors = (
   };
 
   return useQuery<MirrorsResponse, AxiosError>({
-    queryKey: ["mirrors"],
+    queryKey: ["mirrors", statusFilters],
     queryFn: fetchMirrors,
     ...options,
   });

@@ -8,21 +8,23 @@ export const MirrorGrid = ({
   caption = "Your Mirrors",
   filters = [],
   visibleIfEmpty = false,
+  autoRefresh = false,
 }: {
   caption?: string;
   filters?: TaskStatus[];
   visibleIfEmpty?: boolean;
+  autoRefresh?: boolean;
 }) => {
   const { isAuthenticated } = useAuth0();
   const { isLoading, isSuccess, data } = useGetUserMirrors(
     {
       enabled: isAuthenticated,
-      refetchInterval: 10 * 1000, // Refetch every 10 seconds
+      refetchInterval: autoRefresh ? 10 * 1000 : undefined, // Refetch every 10 seconds
     },
     filters
   );
 
-  if (isSuccess && data.mirrors.length === 0 && !visibleIfEmpty) {
+  if (isSuccess && data.data.mirrors.length === 0 && !visibleIfEmpty) {
     return;
   }
 
@@ -32,7 +34,7 @@ export const MirrorGrid = ({
         <h2 className="text-2xl font-bold text-foreground">{caption}</h2>
         {isSuccess && (
           <div className="text-sm text-muted-foreground">
-            {data?.mirrors.length} total mirrors
+            {data?.data.mirrors.length} total mirrors
           </div>
         )}
       </div>
@@ -43,16 +45,16 @@ export const MirrorGrid = ({
         </div>
       )}
 
-      {data?.mirrors.length === 0 && isSuccess && (
+      {data?.data.mirrors.length === 0 && isSuccess && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
           Your mirrors will appear here once you enqueue them.
         </div>
       )}
 
-      {!!data?.mirrors.length && isSuccess && (
+      {!!data?.data.mirrors.length && isSuccess && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
-          {data?.mirrors.map((mirror) => (
-            <MirrorCard key={mirror.task_id} {...mirror} />
+          {data.data.mirrors.map((mirror) => (
+            <MirrorCard key={mirror.task_id} mirror={mirror} />
           ))}
         </div>
       )}
