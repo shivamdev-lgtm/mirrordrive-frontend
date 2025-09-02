@@ -8,7 +8,6 @@ import NotFound from "./pages/NotFound";
 import { Auth0Provider } from "@auth0/auth0-react";
 
 const queryClient = new QueryClient();
-console.log({ dd: window.location.origin });
 const App = () => (
   <Auth0Provider
     domain={import.meta.env.VITE_AUTH0_DOMAIN}

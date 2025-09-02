@@ -2,57 +2,64 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Share2, Download, Copy, Trash2, FileText, Film, Music, Archive } from "lucide-react";
+import {
+  Share2,
+  Download,
+  Copy,
+  Trash2,
+  FileText,
+  Film,
+  Music,
+  Archive,
+} from "lucide-react";
 import { useState } from "react";
+import { Mirror, TaskType } from "@/models/Mirror";
 
-interface MirrorCardProps {
-  id: string;
-  title: string;
-  type: 'video' | 'audio' | 'document' | 'archive';
-  status: 'downloading' | 'completed' | 'failed' | 'queued';
-  progress: number;
-  size: string;
-  createdAt: string;
-  downloadUrl?: string;
-  shareUrl?: string;
-}
+// const getTypeIcon = (type: TaskType) => {
+//   switch (type) {
+//     case "video":
+//       return <Film className="h-4 w-4" />;
+//     case "audio":
+//       return <Music className="h-4 w-4" />;
+//     case "document":
+//       return <FileText className="h-4 w-4" />;
+//     case "archive":
+//       return <Archive className="h-4 w-4" />;
+//     default:
+//       return <FileText className="h-4 w-4" />;
+//   }
+// };
 
-const getTypeIcon = (type: string) => {
-  switch (type) {
-    case 'video': return <Film className="h-4 w-4" />;
-    case 'audio': return <Music className="h-4 w-4" />;
-    case 'document': return <FileText className="h-4 w-4" />;
-    case 'archive': return <Archive className="h-4 w-4" />;
-    default: return <FileText className="h-4 w-4" />;
-  }
-};
-
-const getStatusColor = (status: string) => {
+const getStatusColor = (status: TaskType) => {
   switch (status) {
-    case 'completed': return 'text-success';
-    case 'downloading': return 'text-info';
-    case 'failed': return 'text-destructive';
-    case 'queued': return 'text-warning';
-    default: return 'text-muted-foreground';
+    case TaskType.Completed:
+      return "text-success";
+    case TaskType.Downloading:
+      return "text-info";
+    case TaskType.Failed:
+      return "text-destructive";
+    case TaskType.Queued:
+      return "text-warning";
+    default:
+      return "text-muted-foreground";
   }
 };
 
-export const MirrorCard = ({ 
-  id, 
-  title, 
-  type, 
-  status, 
-  progress, 
-  size, 
-  createdAt, 
-  downloadUrl,
-  shareUrl 
-}: MirrorCardProps) => {
+export const MirrorCard = ({
+  name,
+  upload_id,
+  task_id,
+  created_at_utc,
+  size_bytes,
+  task_type: status,
+}: Mirror) => {
   const [copied, setCopied] = useState(false);
+  const sharedURL =
+    "https://drive.google.com/uc?export=download&id=" + upload_id;
 
   const handleCopyLink = () => {
-    if (shareUrl) {
-      navigator.clipboard.writeText(shareUrl);
+    if (upload_id) {
+      navigator.clipboard.writeText(sharedURL);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -63,23 +70,29 @@ export const MirrorCard = ({
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1">
           <div className="p-2 rounded-lg bg-secondary/50">
-            {getTypeIcon(type)}
+            {/* {getTypeIcon(type)} */}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-foreground truncate">{title}</h3>
+            <h3 className="font-medium text-foreground truncate m-w-[80%]">
+              {name}
+            </h3>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="secondary" className="text-xs">
-                {type.toUpperCase()}
+                {/* {type.toUpperCase()} */}
               </Badge>
-              <span className="text-xs text-muted-foreground">{size}</span>
+              <span className="text-xs text-muted-foreground">
+                {size_bytes}
+              </span>
               <span className="text-xs text-muted-foreground">•</span>
-              <span className="text-xs text-muted-foreground">{createdAt}</span>
+              <span className="text-xs text-muted-foreground">
+                {created_at_utc}
+              </span>
             </div>
           </div>
         </div>
-        
+
         <div className="flex items-center gap-1">
-          {shareUrl && (
+          {sharedURL && (
             <Button
               variant="ghost"
               size="sm"
@@ -108,21 +121,26 @@ export const MirrorCard = ({
           <span className={`text-sm font-medium ${getStatusColor(status)}`}>
             {status.charAt(0).toUpperCase() + status.slice(1)}
           </span>
-          {status === 'downloading' && (
-            <span className="text-xs text-muted-foreground">{progress}%</span>
+          {status === TaskType.Downloading && (
+            <span className="text-xs text-muted-foreground">
+              {(5000 / size_bytes) * 100}%
+            </span>
           )}
         </div>
-        
-        {status === 'downloading' && (
-          <Progress value={progress} className="h-1.5 bg-secondary/50" />
+
+        {status === TaskType.Downloading && (
+          <Progress
+            value={(5000 / size_bytes) * 100}
+            className="h-1.5 bg-secondary/50"
+          />
         )}
-        
-        {status === 'completed' && downloadUrl && (
+
+        {status === "completed" && sharedURL && (
           <Button
             variant="secondary"
             size="sm"
             className="w-full transition-smooth"
-            onClick={() => window.open(downloadUrl)}
+            onClick={() => window.open(sharedURL)}
           >
             <Download className="h-4 w-4 mr-2" />
             Download from Google Drive
