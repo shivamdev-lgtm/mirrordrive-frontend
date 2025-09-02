@@ -2,18 +2,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import {
-  Share2,
-  Download,
-  Copy,
-  Trash2,
-  FileText,
-  Film,
-  Music,
-  Archive,
-} from "lucide-react";
+import { Share2, Download, Copy, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Mirror, TaskStatus } from "@/models/Mirror";
+import { useNavigate } from "react-router-dom";
 
 // const getTypeIcon = (type: TaskType) => {
 //   switch (type) {
@@ -55,6 +47,7 @@ export const MirrorCard = ({
 }: Mirror) => {
   const [copied, setCopied] = useState(false);
   const sharedURL = "https://drive.google.com/drive/folders/" + upload_id;
+  const navigate = useNavigate();
 
   const handleCopyLink = () => {
     if (upload_id) {
@@ -65,7 +58,10 @@ export const MirrorCard = ({
   };
 
   return (
-    <Card className="glass glass-hover transition-smooth p-4 space-y-4">
+    <Card
+      className="glass glass-hover transition-smooth p-4 space-y-4 cursor-pointer"
+      onClick={() => navigate(`/mirror/${task_id}`)}
+    >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1">
           <div className="p-2 rounded-lg bg-secondary/50">

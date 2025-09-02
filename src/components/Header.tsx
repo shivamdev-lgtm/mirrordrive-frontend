@@ -12,7 +12,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { CircularSpinner } from "./ui/circular-progress";
 
 export const Header = () => {
-  const { isAuthenticated, loginWithRedirect, isLoading, user, logout } =
+  const { isAuthenticated, loginWithRedirect, isLoading, user, logout, error } =
     useAuth0();
 
   return (
@@ -50,10 +50,10 @@ export const Header = () => {
                     <Avatar className="h-8 w-8">
                       <AvatarImage src="/placeholder-avatar.png" />
                       <AvatarFallback className="gradient-primary text-white font-medium">
-                        {user.picture.length !== 0 ? (
-                          <img src={user.picture} />
+                        {user?.picture?.length !== 0 ? (
+                          <img src={user?.picture} />
                         ) : (
-                          user?.name[0] + user?.family_name[0]
+                          (user?.name ?? "G")[0] + (user?.family_name ?? "U")[0] // for guest user
                         )}
                       </AvatarFallback>
                     </Avatar>
