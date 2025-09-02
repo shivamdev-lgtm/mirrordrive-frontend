@@ -12,7 +12,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { CircularSpinner } from "./ui/circular-progress";
 
 export const Header = () => {
-  const { isAuthenticated, loginWithRedirect, isLoading, error, user } =
+  const { isAuthenticated, loginWithRedirect, isLoading, user, logout } =
     useAuth0();
 
   return (
@@ -73,8 +73,16 @@ export const Header = () => {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-white/10" />
                   <DropdownMenuItem className="hover:bg-destructive/20 text-destructive">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Sign out</span>
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start p-2"
+                      onClick={() => {
+                        logout();
+                      }}
+                    >
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Sign out</span>
+                    </Button>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

@@ -1,83 +1,61 @@
+import { useGetUserMirrors } from "@/api/useGetUserMirrors";
 import { MirrorCard } from "./MirrorCard";
+import { CircularSpinner } from "./ui/circular-progress";
+import { useAuth0 } from "@auth0/auth0-react";
+import { TaskStatus } from "@/models/Mirror";
 
-const mockMirrors = [
-  {
-    id: "1",
-    title: "Ubuntu 22.04.3 Desktop ISO",
-    type: "archive" as const,
-    status: "completed" as const,
-    progress: 100,
-    size: "4.7 GB",
-    createdAt: "2 hours ago",
-    downloadUrl: "https://drive.google.com/file/d/example1",
-    shareUrl: "https://mirror-vault.com/share/ubuntu-desktop-iso"
-  },
-  {
-    id: "2", 
-    title: "Cyberpunk 2077 - Official Soundtrack",
-    type: "audio" as const,
-    status: "downloading" as const,
-    progress: 67,
-    size: "892 MB",
-    createdAt: "15 minutes ago"
-  },
-  {
-    id: "3",
-    title: "The Matrix (1999) - 4K Remaster",
-    type: "video" as const,
-    status: "completed" as const,
-    progress: 100,
-    size: "15.2 GB", 
-    createdAt: "1 day ago",
-    downloadUrl: "https://drive.google.com/file/d/example2",
-    shareUrl: "https://mirror-vault.com/share/matrix-4k"
-  },
-  {
-    id: "4",
-    title: "React Documentation PDF",
-    type: "document" as const,
-    status: "queued" as const,
-    progress: 0,
-    size: "2.1 MB",
-    createdAt: "5 minutes ago"
-  },
-  {
-    id: "5",
-    title: "Complete Python Course Archive",
-    type: "archive" as const,
-    status: "failed" as const,
-    progress: 0,
-    size: "8.9 GB",
-    createdAt: "3 hours ago"
-  },
-  {
-    id: "6",
-    title: "Lofi Hip Hop Mix - Study Beats",
-    type: "audio" as const,
-    status: "completed" as const,
-    progress: 100,
-    size: "156 MB",
-    createdAt: "6 hours ago",
-    downloadUrl: "https://drive.google.com/file/d/example3",
-    shareUrl: "https://mirror-vault.com/share/lofi-mix"
+export const MirrorGrid = ({
+  caption = "Your Mirrors",
+  filters = [],
+  visibleIfEmpty = false,
+}: {
+  caption?: string;
+  filters?: TaskStatus[];
+  visibleIfEmpty?: boolean;
+}) => {
+  const { isAuthenticated } = useAuth0();
+  const { isLoading, isSuccess, data } = useGetUserMirrors(
+    {
+      enabled: isAuthenticated,
+      refetchInterval: 10 * 1000, // Refetch every 10 seconds
+    },
+    filters
+  );
+
+  if (isSuccess && data.mirrors.length === 0 && !visibleIfEmpty) {
+    return;
   }
-];
 
-export const MirrorGrid = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-foreground">Your Mirrors</h2>
-        <div className="text-sm text-muted-foreground">
-          {mockMirrors.length} total mirrors
+        <h2 className="text-2xl font-bold text-foreground">{caption}</h2>
+        {isSuccess && (
+          <div className="text-sm text-muted-foreground">
+            {data?.mirrors.length} total mirrors
+          </div>
+        )}
+      </div>
+
+      {isLoading && (
+        <div className="w-full flex justify-center">
+          <CircularSpinner size={50} strokeWidth={8} />{" "}
         </div>
-      </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {mockMirrors.map((mirror) => (
-          <MirrorCard key={mirror.id} {...mirror} />
-        ))}
-      </div>
+      )}
+
+      {data?.mirrors.length === 0 && isSuccess && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+          Your mirrors will appear here once you enqueue them.
+        </div>
+      )}
+
+      {!!data?.mirrors.length && isSuccess && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+          {data?.mirrors.map((mirror) => (
+            <MirrorCard key={mirror.task_id} {...mirror} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

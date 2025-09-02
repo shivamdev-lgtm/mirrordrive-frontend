@@ -13,7 +13,7 @@ import {
   Archive,
 } from "lucide-react";
 import { useState } from "react";
-import { Mirror, TaskType } from "@/models/Mirror";
+import { Mirror, TaskStatus } from "@/models/Mirror";
 
 // const getTypeIcon = (type: TaskType) => {
 //   switch (type) {
@@ -30,15 +30,15 @@ import { Mirror, TaskType } from "@/models/Mirror";
 //   }
 // };
 
-const getStatusColor = (status: TaskType) => {
+const getStatusColor = (status: TaskStatus) => {
   switch (status) {
-    case TaskType.Completed:
+    case TaskStatus.Completed:
       return "text-success";
-    case TaskType.Downloading:
+    case TaskStatus.Downloading:
       return "text-info";
-    case TaskType.Failed:
+    case TaskStatus.Failed:
       return "text-destructive";
-    case TaskType.Queued:
+    case TaskStatus.Queued:
       return "text-warning";
     default:
       return "text-muted-foreground";
@@ -51,11 +51,10 @@ export const MirrorCard = ({
   task_id,
   created_at_utc,
   size_bytes,
-  task_type: status,
+  status: status,
 }: Mirror) => {
   const [copied, setCopied] = useState(false);
-  const sharedURL =
-    "https://drive.google.com/uc?export=download&id=" + upload_id;
+  const sharedURL = "https://drive.google.com/drive/folders/" + upload_id;
 
   const handleCopyLink = () => {
     if (upload_id) {
@@ -74,7 +73,7 @@ export const MirrorCard = ({
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-medium text-foreground truncate m-w-[80%]">
-              {name}
+              {name ?? "Untitled Task"}
             </h3>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="secondary" className="text-xs">
@@ -119,16 +118,16 @@ export const MirrorCard = ({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className={`text-sm font-medium ${getStatusColor(status)}`}>
-            {status.charAt(0).toUpperCase() + status.slice(1)}
+            {status?.charAt(0).toUpperCase() + status?.slice(1) || "Queued"}
           </span>
-          {status === TaskType.Downloading && (
+          {status === TaskStatus.Downloading && (
             <span className="text-xs text-muted-foreground">
               {(5000 / size_bytes) * 100}%
             </span>
           )}
         </div>
 
-        {status === TaskType.Downloading && (
+        {status === TaskStatus.Downloading && (
           <Progress
             value={(5000 / size_bytes) * 100}
             className="h-1.5 bg-secondary/50"
