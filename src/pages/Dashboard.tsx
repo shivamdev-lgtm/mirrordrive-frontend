@@ -22,7 +22,7 @@ export const Dashboard = () => {
     <div className="min-h-screen bg-background">
       {/* Hero Background */}
       <div
-        className="absolute inset-0 opacity-20 bg-cover bg-center bg-no-repeat"
+        className="fixed inset-0 opacity-20 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${heroBackground})` }}
       />
 

@@ -113,7 +113,7 @@ export const Index = () => {
 
       {/* Hero Background */}
       <div
-        className="absolute inset-0 opacity-30 bg-cover bg-center bg-repeat"
+        className="fixed inset-0 opacity-30 bg-cover bg-center bg-repeat"
         style={{ backgroundImage: `url(${heroBackground})` }}
       />
 
