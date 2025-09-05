@@ -6,12 +6,11 @@ import { TaskStatus } from "@/models/Mirror";
 
 export const MirrorGrid = ({
   caption = "Your Mirrors",
-  filters = [],
+  status = [],
   visibleIfEmpty = false,
-  autoRefresh = false,
 }: {
   caption?: string;
-  filters?: TaskStatus[];
+  status?: TaskStatus[];
   visibleIfEmpty?: boolean;
   autoRefresh?: boolean;
 }) => {
@@ -19,9 +18,8 @@ export const MirrorGrid = ({
   const { isLoading, isSuccess, data } = useGetUserMirrors(
     {
       enabled: isAuthenticated,
-      refetchInterval: autoRefresh ? 10 * 1000 : undefined, // Refetch every 10 seconds
     },
-    filters
+    { status, page: 1, limit: 6, order_by: "created_at_utc", order: "desc" }
   );
 
   if (isSuccess && data.data.mirrors.length === 0 && !visibleIfEmpty) {

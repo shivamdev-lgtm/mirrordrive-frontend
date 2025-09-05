@@ -37,7 +37,7 @@ export const Dashboard = () => {
               <BandwidthMeter used={45000000000} total={100000000000} />
               <MirrorGrid
                 caption="Ongoing Mirrors"
-                filters={[
+                status={[
                   TaskStatus.Downloading,
                   TaskStatus.Uploading,
                   TaskStatus.Extracting,
@@ -46,7 +46,7 @@ export const Dashboard = () => {
               />
               <MirrorGrid
                 caption="Recent Mirrors"
-                filters={[TaskStatus.Completed, TaskStatus.Failed]}
+                status={[TaskStatus.Completed, TaskStatus.Failed]}
                 visibleIfEmpty={true}
               />
             </div>

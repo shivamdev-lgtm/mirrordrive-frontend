@@ -1,12 +1,17 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Share2, Download, Copy, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Share2, Trash2, FileText, MoreVertical } from "lucide-react";
 import { Mirror, TaskStatus } from "@/models/Mirror";
-import { useNavigate } from "react-router-dom";
-import { timeAgo } from "@/lib/utils";
+import { Link, useNavigate } from "react-router-dom";
+import { humanFileSize, timeAgo } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@radix-ui/react-dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
 
 // const getTypeIcon = (type: TaskType) => {
 //   switch (type) {
@@ -52,37 +57,41 @@ export const MirrorCard = ({
 }: {
   mirror: Mirror;
 }) => {
-  const [copied, setCopied] = useState(false);
   const navigate = useNavigate();
+  const { toast, dismiss: dismissToast } = useToast();
 
   const handleCopyLink = () => {
     if (upload_url) {
       navigator.clipboard.writeText(upload_url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+
+      const { id } = toast({
+        title: "Link Copied",
+        description: "The shareable link has been copied to your clipboard.",
+      });
+
+      setTimeout(() => {
+        dismissToast(id);
+      }, 5000);
     }
   };
 
   return (
-    <Card
-      className="glass glass-hover transition-smooth p-4 space-y-4 cursor-pointer"
-      onClick={() => navigate(`/mirrors/${task_id}`)}
-    >
+    <Card className="glass glass-hover transition-smooth p-4 space-y-4 cursor-pointer">
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1">
           <div className="p-2 rounded-lg bg-secondary/50">
-            {/* {getTypeIcon(type)} */}
+            <FileText className="h-4 w-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-foreground truncate m-w-[80%]">
+            <h3 className="font-medium text-foreground truncate max-w-[80%]">
               {name ?? "Untitled Task"}
             </h3>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="secondary" className="text-xs">
-                {/* {type.toUpperCase()} */}
+                {"Folder"}
               </Badge>
               <span className="text-xs text-muted-foreground">
-                {size_bytes}
+                {humanFileSize(size_bytes)}
               </span>
               <span className="text-xs text-muted-foreground">•</span>
               <span className="text-xs text-muted-foreground">
@@ -92,29 +101,38 @@ export const MirrorCard = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          {upload_url && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              size="sm"
-              onClick={handleCopyLink}
-              className="h-8 w-8 p-0 hover:bg-secondary/50"
+              className="relative h-8 w-8 rounded-full glass-hover"
             >
-              {copied ? (
-                <Copy className="h-3 w-3 text-success" />
-              ) : (
-                <Share2 className="h-3 w-3" />
-              )}
+              <MoreVertical className="h-4 w-4" />
             </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 w-8 p-0 hover:bg-destructive/20 hover:text-destructive"
-          >
-            <Trash2 className="h-3 w-3" />
-          </Button>
-        </div>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent className="glass border-white/10" align="end">
+            {/* Delete */}
+            <DropdownMenuItem
+              onClick={() => {}}
+              className="p-2 flex gap-2 items-center text-destructive hover:bg-destructive/20 focus:bg-destructive/20"
+            >
+              <Trash2 className="h-3 w-3" />
+              <span>Delete</span>
+            </DropdownMenuItem>
+
+            {/* Share */}
+            {upload_url && (
+              <DropdownMenuItem
+                onClick={handleCopyLink}
+                className="p-2 flex gap-2 items-center text-success hover:bg-white/10 focus:bg-white/10"
+              >
+                <Share2 className="h-3 w-3" />
+                <span>Share</span>
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className="space-y-2">
@@ -122,31 +140,26 @@ export const MirrorCard = ({
           <span className={`text-sm font-medium ${getStatusColor(status)}`}>
             {status?.charAt(0).toUpperCase() + status?.slice(1) || "Queued"}
           </span>
-          {status === TaskStatus.Downloading && (
-            <span className="text-xs text-muted-foreground">
-              {progress_percentage ?? 0}%
-            </span>
-          )}
         </div>
 
-        {status === TaskStatus.Downloading && (
-          <Progress
-            value={progress_percentage ?? 0}
-            className="h-1.5 bg-secondary/50"
-          />
-        )}
-
-        {status === TaskStatus.Completed && upload_url && (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full transition-smooth"
-            onClick={() => window.open(upload_url)}
+        <div className="flex gap-2 w-full">
+          <Link
+            to={`/mirrors/${task_id}`}
+            className="w-full transition-smooth flex justify-center items-center p-2 rounded-md border border-border hover:bg-accent/80 text-foreground font-medium"
           >
-            <Download className="h-4 w-4 mr-2" />
-            Download from Google Drive
-          </Button>
-        )}
+            <FileText className="h-4 w-4 mr-2" />
+            View Details
+          </Link>
+          {status === TaskStatus.Completed && upload_url && (
+            <Link
+              to={upload_url}
+              target="_blank"
+              className="w-full transition-smooth flex justify-center p-2 rounded-md bg-accent text-white font-medium"
+            >
+              Google Drive
+            </Link>
+          )}
+        </div>
       </div>
     </Card>
   );

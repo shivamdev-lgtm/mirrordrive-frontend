@@ -15,9 +15,17 @@ interface IMirrorResponse {
   mirrors: IMirror[];
 }
 
+interface GetMirrorsParams {
+  status?: TaskStatus[];
+  limit?: number;
+  page?: number;
+  order_by?: string;
+  order?: "asc" | "desc";
+}
+
 export const useGetUserMirrors = (
   options: Partial<UseQueryOptions<MirrorsResponse, AxiosError>> = {},
-  statusFilters: TaskStatus[] = []
+  queryParams: GetMirrorsParams
 ): UseQueryResult<MirrorsResponse, AxiosError> => {
   const privateAxios = useAxiosAuth();
 
@@ -26,8 +34,13 @@ export const useGetUserMirrors = (
       const response = await privateAxios.get<IMirrorResponse>(
         "/users/mirrors",
         {
-          params:
-            statusFilters.length > 0 ? { status: statusFilters.join(",") } : {},
+          params: {
+            ...queryParams,
+            status:
+              (queryParams.status?.length ?? 0) > 0
+                ? queryParams.status?.join(",")
+                : undefined,
+          },
         }
       );
       return {
@@ -43,7 +56,14 @@ export const useGetUserMirrors = (
   };
 
   return useQuery<MirrorsResponse, AxiosError>({
-    queryKey: ["mirrors", statusFilters],
+    queryKey: [
+      "mirrors",
+      queryParams.limit,
+      queryParams.page,
+      queryParams.status,
+      queryParams.order_by,
+      queryParams.order,
+    ],
     queryFn: fetchMirrors,
     ...options,
   });
