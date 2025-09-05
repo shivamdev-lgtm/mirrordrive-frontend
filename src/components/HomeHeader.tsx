@@ -2,14 +2,14 @@ import { Button } from "@/components/ui/button";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Crown, LogIn, UserPlus } from "lucide-react";
 import { CircularSpinner } from "./ui/circular-progress";
-import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@radix-ui/react-dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 import { LogOut, Settings, User } from "lucide-react";
 import { Link } from "react-router-dom";
 export const HomeHeader = () => {
@@ -61,7 +61,7 @@ export const HomeHeader = () => {
 
           {/* Auth Buttons */}
           {isLoading && <CircularSpinner size={32} strokeWidth={6} />}
-          {!isLoading && !isAuthenticated ? (
+          {!isLoading && !isAuthenticated && (
             <div className="flex items-center space-x-3">
               <Button
                 variant="ghost"
@@ -82,54 +82,50 @@ export const HomeHeader = () => {
                 Register
               </Button>
             </div>
-          ) : (
-            !isLoading && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+          )}
+
+          {!isLoading && isAuthenticated && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="relative h-8 w-8 rounded-full glass-hover"
+                >
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={user?.picture} />
+                    <AvatarFallback className="gradient-primary text-white font-medium">
+                      {user?.name ?? "G"[0] + (user?.family_name ?? "U")[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                className="glass border-white/10"
+                align="end"
+              >
+                <DropdownMenuItem className="hover:bg-white/10 flex items-center p-4 pt-4">
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Profile</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="hover:bg-white/10 flex items-center p-4">
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Account Settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-white/10" />
+                <DropdownMenuItem className="hover:bg-destructive/20 text-destructive flex items-center p-4">
                   <Button
                     variant="ghost"
-                    className="relative h-8 w-8 rounded-full glass-hover"
+                    className="w-full justify-start p-2"
+                    onClick={() => {
+                      logout();
+                    }}
                   >
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src="/placeholder-avatar.png" />
-                      <AvatarFallback className="gradient-primary text-white font-medium">
-                        {user?.picture?.length !== 0 ? (
-                          <img src={user?.picture} />
-                        ) : (
-                          (user?.name ?? "G")[0] + (user?.family_name ?? "U")[0] // for guest user
-                        )}
-                      </AvatarFallback>
-                    </Avatar>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Sign out</span>
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="glass border-white/10"
-                  align="end"
-                >
-                  <DropdownMenuItem className="hover:bg-white/10 flex items-center p-4 pt-4">
-                    <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-white/10 flex items-center p-4">
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Account Settings</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-white/10" />
-                  <DropdownMenuItem className="hover:bg-destructive/20 text-destructive flex items-center p-4">
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start p-2"
-                      onClick={() => {
-                        logout();
-                      }}
-                    >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      <span>Sign out</span>
-                    </Button>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </div>
