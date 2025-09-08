@@ -50,7 +50,7 @@ export const MirrorForm = () => {
   const onFormSubmit = async (values: FormValues) => {
     try {
       const data = await mutateAsync({
-        URL: values.URL,
+        url: values.URL,
         post_download_task: values.postDownloadTask,
       });
 

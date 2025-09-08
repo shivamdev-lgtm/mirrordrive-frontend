@@ -13,19 +13,20 @@ interface MirrorResponse {
 }
 
 export type MirrorRequest = {
-  URL: string;
+  url: string;
   post_download_task: "none" | "extract" | "archive";
+  file?: File;
 };
 
 export function useEnqueueMirrorMutation(
   options: UseMutationOptions<MirrorResponse, AxiosError, MirrorRequest> = {}
 ): UseMutationResult<MirrorResponse, AxiosError, MirrorRequest> {
   const privateAxios = useAxiosAuth();
-  const queryClient = useQueryClient(); // Adjust based on your actual query client
+  const queryClient = useQueryClient();
 
   return useMutation<MirrorResponse, AxiosError, MirrorRequest>({
     mutationFn: async (data: MirrorRequest) => {
-      const res = await privateAxios.post<MirrorResponse>("/mirror", data);
+      const res = await privateAxios.postForm<MirrorResponse>("/mirror", data);
       return res.data;
     },
     onSuccess: () => {
