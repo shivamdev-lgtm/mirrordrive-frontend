@@ -1,9 +1,10 @@
 import { useAuth0 } from "@auth0/auth0-react";
+import { useCallback } from "react";
 
 export function useAuth0Token() {
   const { getAccessTokenSilently, getAccessTokenWithPopup } = useAuth0();
 
-  const getToken = async (): Promise<string> => {
+  const getToken = useCallback(async (): Promise<string> => {
     try {
       return await getAccessTokenSilently({
         authorizationParams: {
@@ -22,7 +23,7 @@ export function useAuth0Token() {
       }
       throw err;
     }
-  };
+  }, [getAccessTokenSilently, getAccessTokenWithPopup]);
 
   return getToken;
 }

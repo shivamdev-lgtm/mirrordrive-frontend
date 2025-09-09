@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Download,
@@ -29,6 +28,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MirrorRequestSchema } from "@/validations/MirrorRequests";
 import * as z from "zod";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { TorrentFileSelectorDialogue } from "./TorrentFileSelectorDialogue";
 
 type FormValues = z.infer<typeof MirrorRequestSchema>;
 
@@ -36,6 +37,7 @@ export const MirrorForm = () => {
   const { mutateAsync } = useEnqueueMirrorMutation();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [isDialogueOpen, setIsDialogueOpen] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(MirrorRequestSchema),
@@ -44,6 +46,7 @@ export const MirrorForm = () => {
       mirrorType: "normal",
       selectedFiles: [],
       postDownloadTask: "none",
+      file: undefined,
     },
   });
 
@@ -52,6 +55,8 @@ export const MirrorForm = () => {
       const data = await mutateAsync({
         url: values.URL,
         post_download_task: values.postDownloadTask,
+        selected_files: values.selectedFiles,
+        file: values.file,
       });
 
       toast({
@@ -79,6 +84,10 @@ export const MirrorForm = () => {
     }
   };
 
+  const toggleDialogue = () => {
+    setIsDialogueOpen(!isDialogueOpen);
+  };
+
   return (
     <Card className="glass glass-hover transition-smooth p-6">
       <div className="space-y-6">
@@ -97,26 +106,87 @@ export const MirrorForm = () => {
               className="space-y-4"
             >
               {/* URL */}
-              <FormField
-                control={form.control}
-                name="URL"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <Label htmlFor="url" className="text-sm font-medium">
-                      URL or Magnet Link
-                    </Label>
-                    <Input
-                      id="url"
-                      type="text"
-                      placeholder="https://example.com/file.zip or magnet:?xt=..."
-                      {...field}
-                      className="glass transition-smooth focus:ring-primary focus:border-primary"
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="flex flex-col">
+                <div className="flex gap-2 items-end">
+                  <FormField
+                    control={form.control}
+                    name="URL"
+                    render={({ field }) => (
+                      <FormItem className="space-y-2 w-full">
+                        <Label htmlFor="url" className="text-sm font-medium">
+                          URL or Magnet Link
+                        </Label>
+                        <Input
+                          id="url"
+                          type="text"
+                          disabled={
+                            form.formState.isSubmitting || form.watch("file")
+                          }
+                          placeholder="https://example.com/file.zip or magnet:?xt=..."
+                          {...field}
+                          value={
+                            form.watch("file")
+                              ? form.watch("file").name
+                              : field.value
+                          }
+                          className="glass transition-smooth focus:ring-primary focus:border-primary"
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
+                  <FormField
+                    control={form.control}
+                    name="file"
+                    render={({ field }) => (
+                      <FormItem className="space-y-2">
+                        <Button
+                          type="button"
+                          variant="premium"
+                          className="shrink-0"
+                          onClick={() =>
+                            document.getElementById("torrentUpload")?.click()
+                          }
+                        >
+                          Upload
+                        </Button>
+                        <input
+                          id="torrentUpload"
+                          type="file"
+                          accept=".torrent"
+                          className="hidden"
+                          onChange={(e) => {
+                            field.onChange(e.target.files?.[0]);
+                            form.setValue("URL", "");
+                            form.setValue("mirrorType", "torrent");
+                            form.setValue("selectedFiles", []);
+                          }}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {form.watch("file") && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="w-fit px-0"
+                    onClick={() => {
+                      const input = document.getElementById(
+                        "torrentUpload"
+                      ) as HTMLInputElement;
+                      if (input) input.value = "";
+                      form.setValue("file", undefined);
+                      form.setValue("selectedFiles", []);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                )}
+              </div>
               {/* Mirror Type */}
               <FormField
                 control={form.control}
@@ -168,43 +238,21 @@ export const MirrorForm = () => {
                       Select Files to Download
                     </Label>
                   </div>
-                  <Card className="glass-subtle p-4 max-h-48 overflow-y-auto">
-                    <div className="space-y-3">
-                      {["file1.mkv", "file2.srt"].map((file, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center space-x-3"
-                        >
-                          <Checkbox
-                            id={`file-${index}`}
-                            checked={form
-                              .watch("selectedFiles")
-                              ?.includes(file)}
-                            onCheckedChange={(checked) => {
-                              const prev = form.getValues("selectedFiles");
-                              if (checked) {
-                                form.setValue("selectedFiles", [
-                                  ...(prev ?? []),
-                                  file,
-                                ]);
-                              } else {
-                                form.setValue(
-                                  "selectedFiles",
-                                  prev?.filter((f) => f !== file)
-                                );
-                              }
-                            }}
-                          />
-                          <Label
-                            htmlFor={`file-${index}`}
-                            className="text-sm text-muted-foreground cursor-pointer flex-1"
-                          >
-                            {file}
-                          </Label>
-                        </div>
-                      ))}
+                  <TorrentFileSelectorDialogue
+                    torrent={form.watch("file") ?? form.watch("URL") ?? ""}
+                    isDialogueOpen={isDialogueOpen}
+                    toggleDialogue={toggleDialogue}
+                    formControl={form.control}
+                  />
+                  {(form.watch("selectedFiles")?.length ?? 0) > 0 && (
+                    <div className="text-sm text-muted-foreground">
+                      {form.watch("selectedFiles")?.length ?? 0} file
+                      {form.watch("selectedFiles")?.length ?? 0 > 1
+                        ? "s"
+                        : ""}{" "}
+                      selected
                     </div>
-                  </Card>
+                  )}
                 </div>
               )}
 

@@ -16,6 +16,7 @@ export type MirrorRequest = {
   url: string;
   post_download_task: "none" | "extract" | "archive";
   file?: File;
+  selected_files?: number[]; // array of file indices (1-based). Ignored for non torrent mirrors and by default all files are selected
 };
 
 export function useEnqueueMirrorMutation(

@@ -1,3 +1,4 @@
+import { FileNode } from "@/models/FileNode";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -97,4 +98,47 @@ export const formatETA = (seconds: number): string => {
   if (secs > 0 && hrs === 0) parts.push(`${secs}s`); // show seconds only if < 1h
 
   return parts.join(" ") + " left";
+};
+
+/**
+ * Check if a string contains a valid magnet link.
+ */
+export const isMagnet = (str: string): boolean => {
+  if (!str) return false;
+
+  // Basic magnet URI pattern (xt=urn:btih: followed by 40-char hex or 32-char base32 hash)
+  const magnetRegex =
+    /magnet:\?xt=urn:btih:[a-zA-Z0-9]{32,40}(&[a-zA-Z0-9%._-]+=[^&]*)*/i;
+
+  return magnetRegex.test(str);
+};
+
+export const buildFileTree = (
+  files: { path: string[]; length: number }[]
+): FileNode => {
+  const root: FileNode = { name: "root", children: {} };
+  let counter = 1; // 1-based index
+
+  for (const file of files) {
+    let current = root;
+    file.path.forEach((segment, idx) => {
+      if (!current.children) current.children = {};
+
+      if (!current.children[segment]) {
+        current.children[segment] = {
+          name: segment,
+          ...(idx === file.path.length - 1
+            ? {
+                length: file.length,
+                fullPath: file.path.join("/"),
+                index: counter++, // assign index only to files
+              }
+            : { children: {} }),
+        };
+      }
+      current = current.children[segment];
+    });
+  }
+
+  return root;
 };

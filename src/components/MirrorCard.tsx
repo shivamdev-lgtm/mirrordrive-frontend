@@ -44,16 +44,7 @@ const getStatusColor = (status: TaskStatus) => {
 };
 
 export const MirrorCard = ({
-  mirror: {
-    task_id,
-    name,
-    size_bytes,
-    status,
-    created_at_utc,
-    upload_url,
-    progress_percentage,
-    speed,
-  },
+  mirror: { task_id, name, size_bytes, status, created_at_utc, upload_url },
 }: {
   mirror: Mirror;
 }) => {
@@ -78,12 +69,12 @@ export const MirrorCard = ({
   return (
     <Card className="glass glass-hover transition-smooth p-4 space-y-4 cursor-pointer">
       <div className="flex items-start justify-between">
-        <div className="flex items-start gap-3 flex-1">
+        <div className="flex items-start gap-3 flex-1 min-w-0">
           <div className="p-2 rounded-lg bg-secondary/50">
             <FileText className="h-4 w-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-foreground truncate max-w-[80%]">
+            <h3 className="font-medium text-foreground truncate overflow-hidden whitespace-nowrap">
               {name ?? "Untitled Task"}
             </h3>
             <div className="flex items-center gap-2 mt-1">
