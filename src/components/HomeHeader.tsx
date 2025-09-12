@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Crown, LogIn, UserPlus } from "lucide-react";
+import { LogIn, UserPlus } from "lucide-react";
 import { CircularSpinner } from "./ui/circular-progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LogOut, Settings, User } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Logo } from "./Logo";
 export const HomeHeader = () => {
   const { loginWithRedirect, isAuthenticated, isLoading, user, logout } =
     useAuth0();
@@ -21,21 +21,7 @@ export const HomeHeader = () => {
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 gradient-primary rounded-lg glow">
-                <Crown className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold gradient-primary bg-clip-text pl-2">
-                  Mirror Vault
-                </h1>
-                <p className="text-xs text-muted-foreground">
-                  Premium Cloud Mirroring
-                </p>
-              </div>
-            </div>
-          </Link>
+          <Logo />
 
           {/* Navigation */}
           <nav className="hidden md:flex items-center space-x-8">

@@ -7,7 +7,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
   Crown,
   Download,
@@ -17,19 +16,19 @@ import {
   Globe,
   ArrowRight,
   CheckCircle,
-  Play,
-  FileVideo,
-  FileText,
-  Archive,
-  ExternalLink,
 } from "lucide-react";
 import heroBackground from "../assets/hero-bg.jpg";
 import { HomeHeader } from "@/components/HomeHeader";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useNavigate } from "react-router-dom";
+import { Footer } from "@/components/Footer";
 
 export const Index = () => {
-  const features = [
+  const features: {
+    icon: typeof Download;
+    title: string;
+    description: string;
+  }[] = [
     {
       icon: Download,
       title: "Universal Downloads",
@@ -152,9 +151,6 @@ export const Index = () => {
               >
                 Start Mirroring Now
                 <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-              <Button size="lg" variant="ghost" className="text-lg px-8 py-6">
-                View Demo
               </Button>
             </div>
           </div>
