@@ -271,6 +271,7 @@ export const Index = () => {
           </Card>
         </section>
       </div>
+      <Footer />
     </div>
   );
 };
