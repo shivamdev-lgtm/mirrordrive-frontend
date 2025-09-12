@@ -23,55 +23,112 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useNavigate } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { useGetPlans } from "@/api/useGetPlans";
+import { Plan } from "@/models/Plan";
+import { useCreateSubscription } from "@/api/useCreateSubscription";
+import { RazorpayOrderOptions, useRazorpay } from "react-razorpay";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+
+const features: {
+  icon: typeof Download;
+  title: string;
+  description: string;
+}[] = [
+  {
+    icon: Download,
+    title: "Universal Downloads",
+    description:
+      "Mirror files, torrents, and any yt-dlp supported websites with ease",
+  },
+  {
+    icon: Zap,
+    title: "Lightning Fast",
+    description:
+      "High-speed servers ensure your downloads complete in record time",
+  },
+  {
+    icon: Shield,
+    title: "Bypass Restrictions",
+    description:
+      "Access geo-blocked content without VPNs through our global mirror network",
+  },
+  {
+    icon: Share2,
+    title: "Archive and Extract",
+    description:
+      "Archive multiple files and extract archives automatically after download",
+  },
+  {
+    icon: Globe,
+    title: "Google Drive Integration",
+    description:
+      "Seamlessly upload to Google Drive for lightening fast downloads",
+  },
+  {
+    icon: CheckCircle,
+    title: "Selective Downloads",
+    description:
+      "Choose specific files from torrents and configure extraction options",
+  },
+];
 
 export const Index = () => {
-  const features: {
-    icon: typeof Download;
-    title: string;
-    description: string;
-  }[] = [
-    {
-      icon: Download,
-      title: "Universal Downloads",
-      description:
-        "Mirror files, torrents, and any yt-dlp supported websites with ease",
-    },
-    {
-      icon: Zap,
-      title: "Lightning Fast",
-      description:
-        "High-speed servers ensure your downloads complete in record time",
-    },
-    {
-      icon: Shield,
-      title: "Bypass Restrictions",
-      description:
-        "Access geo-blocked content without VPNs through our global mirror network",
-    },
-    {
-      icon: Share2,
-      title: "Archive and Extract",
-      description:
-        "Archive multiple files and extract archives automatically after download",
-    },
-    {
-      icon: Globe,
-      title: "Google Drive Integration",
-      description:
-        "Seamlessly upload to Google Drive for lightening fast downloads",
-    },
-    {
-      icon: CheckCircle,
-      title: "Selective Downloads",
-      description:
-        "Choose specific files from torrents and configure extraction options",
-    },
-  ];
-
   const { data: plansData, isLoading: isPlansLoading } = useGetPlans();
 
-  const { loginWithRedirect, isAuthenticated } = useAuth0();
+  const { loginWithRedirect, isAuthenticated, loginWithPopup, user } =
+    useAuth0();
+  const { mutateAsync } = useCreateSubscription();
   const navigate = useNavigate();
+  const { Razorpay, error: errorLoadingRazorpay } = useRazorpay();
+  const { toast } = useToast();
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+
+  const onClickGetStarted = async (plan: Plan) => {
+    if (errorLoadingRazorpay) {
+      toast({
+        title: "Payment Error",
+        description:
+          "Something went wrong. Please try refreshing the page or come back later.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoadingPlan(plan.id);
+
+    try {
+      if (!isAuthenticated) {
+        await loginWithPopup();
+      }
+
+      if (plan.price === 0) {
+        navigate("/dashboard");
+        return;
+      }
+
+      const res = await mutateAsync(plan.id);
+
+      const rzp = new Razorpay({
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        subscription_id: res.payment_request_id,
+        prefill: {
+          email: user?.email,
+          name: user?.name,
+        },
+        name: "MirrorDrive",
+      } as unknown as RazorpayOrderOptions);
+      rzp.open();
+    } catch {
+      toast({
+        title: "Error",
+        description:
+          "Something went wrong. Please try refreshing the page or come back later.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -185,13 +242,13 @@ export const Index = () => {
                   <CardHeader className="text-center">
                     <CardTitle className="text-2xl">{plan.label}</CardTitle>
                     <div className="text-4xl font-bold gradient-primary bg-clip-text">
-                      {plan.price}
+                      ₹{plan.price / 100}
                       <span className="text-sm text-muted-foreground">
                         /month
                       </span>
                     </div>
                     <CardDescription className="text-lg font-semibold text-primary">
-                      {plan.bandwidth_limit} bandwidth
+                      {plan.bandwidth_limit}GB/month bandwidth
                     </CardDescription>
                   </CardHeader>
 
@@ -209,6 +266,8 @@ export const Index = () => {
                       variant={plan.is_popular ? "premium" : "outline"}
                       className="w-full mt-auto"
                       size="lg"
+                      disabled={loadingPlan === plan.id}
+                      onClick={() => onClickGetStarted(plan)}
                     >
                       Get Started
                     </Button>
