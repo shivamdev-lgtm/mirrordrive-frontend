@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Crown, Download, Share2, Shield, Zap, Globe, ArrowRight, CheckCircle, Play, FileVideo, FileText, Archive, ExternalLink } from "lucide-react";
 import heroBackground from "../assets/hero-bg.jpg";
+import { Footer } from "@/components/Footer";
 
 const Home = () => {
   const features = [
@@ -287,6 +288,8 @@ const Home = () => {
           </Card>
         </section>
       </div>
+      
+      <Footer />
     </div>
   );
 };
