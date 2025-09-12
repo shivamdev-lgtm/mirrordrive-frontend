@@ -116,7 +116,19 @@ export const Index = () => {
           name: user?.name,
         },
         name: "MirrorDrive",
-      } as unknown as RazorpayOrderOptions);
+        modal: {
+          ondismiss: function () {
+            toast({
+              title: "Payment Cancelled",
+              description: "You can try subscribing again anytime.",
+              variant: "destructive",
+            });
+          },
+        },
+        handler: function () {
+          navigate("/dashboard");
+        },
+      } as Partial<RazorpayOrderOptions> as RazorpayOrderOptions);
       rzp.open();
     } catch {
       toast({
