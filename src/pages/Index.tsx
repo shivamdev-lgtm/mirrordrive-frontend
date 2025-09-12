@@ -22,6 +22,7 @@ import { HomeHeader } from "@/components/HomeHeader";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useNavigate } from "react-router-dom";
 import { Footer } from "@/components/Footer";
+import { useGetPlans } from "@/api/useGetPlans";
 
 export const Index = () => {
   const features: {
@@ -67,41 +68,7 @@ export const Index = () => {
     },
   ];
 
-  const plans = [
-    {
-      name: "Free",
-      price: "$0",
-      bandwidth: "10 GB",
-      features: [
-        "Basic mirroring",
-        "5 concurrent downloads",
-        "Standard support",
-      ],
-    },
-    {
-      name: "Pro",
-      price: "$9.99",
-      bandwidth: "500 GB",
-      features: [
-        "Priority mirroring",
-        "Unlimited downloads",
-        "Archive extraction",
-        "24/7 support",
-      ],
-      popular: true,
-    },
-    {
-      name: "Enterprise",
-      price: "$29.99",
-      bandwidth: "2 TB",
-      features: [
-        "Dedicated servers",
-        "API access",
-        "Custom integrations",
-        "Priority support",
-      ],
-    },
-  ];
+  const { data: plansData, isLoading: isPlansLoading } = useGetPlans();
 
   const { loginWithRedirect, isAuthenticated } = useAuth0();
   const navigate = useNavigate();
@@ -195,51 +162,59 @@ export const Index = () => {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {plans.map((plan, index) => (
-              <Card
-                key={index}
-                className={`glass border-glass-border relative flex flex-col ${
-                  plan.popular ? "ring-2 ring-primary glow" : ""
-                }`}
-              >
-                {plan.popular && (
-                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 gradient-primary">
-                    Most Popular
-                  </Badge>
-                )}
-                <CardHeader className="text-center">
-                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                  <div className="text-4xl font-bold gradient-primary bg-clip-text">
-                    {plan.price}
-                    <span className="text-sm text-muted-foreground">
-                      /month
-                    </span>
-                  </div>
-                  <CardDescription className="text-lg font-semibold text-primary">
-                    {plan.bandwidth} bandwidth
-                  </CardDescription>
-                </CardHeader>
-
-                {/* Make CardContent grow and push button down */}
-                <CardContent className="flex flex-col gap-4 flex-1">
-                  {plan.features.map((feature, featureIndex) => (
-                    <div key={featureIndex} className="flex items-center">
-                      <CheckCircle className="w-5 h-5 text-primary mr-3" />
-                      <span>{feature}</span>
+            {isPlansLoading && (
+              <>
+                <Card className="glass border-glass-border animate-pulse h-64" />
+                <Card className="glass border-glass-border animate-pulse h-64" />
+                <Card className="glass border-glass-border animate-pulse h-64" />
+              </>
+            )}
+            {!isPlansLoading &&
+              plansData?.data.plans.map((plan, index) => (
+                <Card
+                  key={index}
+                  className={`glass border-glass-border relative flex flex-col ${
+                    plan.is_popular ? "ring-2 ring-primary glow" : ""
+                  }`}
+                >
+                  {plan.is_popular && (
+                    <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 gradient-primary">
+                      Most Popular
+                    </Badge>
+                  )}
+                  <CardHeader className="text-center">
+                    <CardTitle className="text-2xl">{plan.label}</CardTitle>
+                    <div className="text-4xl font-bold gradient-primary bg-clip-text">
+                      {plan.price}
+                      <span className="text-sm text-muted-foreground">
+                        /month
+                      </span>
                     </div>
-                  ))}
+                    <CardDescription className="text-lg font-semibold text-primary">
+                      {plan.bandwidth_limit} bandwidth
+                    </CardDescription>
+                  </CardHeader>
 
-                  {/* mt-auto pushes this button to bottom */}
-                  <Button
-                    variant={plan.popular ? "premium" : "outline"}
-                    className="w-full mt-auto"
-                    size="lg"
-                  >
-                    Get Started
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+                  {/* Make CardContent grow and push button down */}
+                  <CardContent className="flex flex-col gap-4 flex-1">
+                    {plan.features.map((feature, featureIndex) => (
+                      <div key={featureIndex} className="flex items-center">
+                        <CheckCircle className="w-5 h-5 text-primary mr-3" />
+                        <span>{feature}</span>
+                      </div>
+                    ))}
+
+                    {/* mt-auto pushes this button to bottom */}
+                    <Button
+                      variant={plan.is_popular ? "premium" : "outline"}
+                      className="w-full mt-auto"
+                      size="lg"
+                    >
+                      Get Started
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
           </div>
         </section>
 

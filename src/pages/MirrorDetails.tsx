@@ -25,7 +25,6 @@ import {
 import { useEffect, useState } from "react";
 import heroBackground from "../assets/hero-bg.jpg";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
-import { useAuth0 } from "@auth0/auth0-react";
 import { Mirror, PostDownloadTask, TaskStatus } from "@/models/Mirror";
 import { humanFileSize, timeAgo } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -115,7 +114,6 @@ export const MirrorDetails = () => {
       } catch (err) {
         // Only set error if we didn't unmount/abort
         if (isMounted && !controller.signal.aborted) {
-          console.error("SSE stopped:", err);
           setError("Failed to load mirror details.");
         }
       }
