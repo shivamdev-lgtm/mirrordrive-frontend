@@ -8,6 +8,7 @@ import { NotFound } from "./pages/NotFound";
 import { Auth0Provider } from "@auth0/auth0-react";
 import { MirrorDetails } from "./pages/MirrorDetails";
 import { Dashboard } from "./pages/Dashboard";
+import { RefundPolicy } from "./pages/RefundPolicy";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -15,7 +16,7 @@ const App = () => (
     domain={import.meta.env.VITE_AUTH0_DOMAIN}
     clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
     authorizationParams={{
-      redirect_uri: window.location.origin + '/dashboard',
+      redirect_uri: window.location.origin + "/dashboard",
     }}
   >
     <QueryClientProvider client={queryClient}>
@@ -27,6 +28,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/mirrors/:id" element={<MirrorDetails />} />
+            <Route path="/refund-policy" element={<RefundPolicy />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
