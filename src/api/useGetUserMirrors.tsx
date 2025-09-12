@@ -8,11 +8,13 @@ import { AxiosError } from "axios";
 import { IMirror, Mirror, TaskStatus } from "@/models/Mirror";
 
 interface MirrorsResponse {
-  data: { mirrors: Mirror[] };
+  data: { mirrors: Mirror[]; total_count: number; total_pages: number };
 }
 
 interface IMirrorResponse {
   mirrors: IMirror[];
+  total_count: number;
+  total_pages: number;
 }
 
 interface GetMirrorsParams {
@@ -30,29 +32,21 @@ export const useGetUserMirrors = (
   const privateAxios = useAxiosAuth();
 
   const fetchMirrors = async (): Promise<MirrorsResponse> => {
-    try {
-      const response = await privateAxios.get<IMirrorResponse>(
-        "/users/mirrors",
-        {
-          params: {
-            ...queryParams,
-            status:
-              (queryParams.status?.length ?? 0) > 0
-                ? queryParams.status?.join(",")
-                : undefined,
-          },
-        }
-      );
-      return {
-        data: {
-          ...response.data,
-          mirrors: response.data.mirrors.map((m) => new Mirror(m)),
-        },
-      };
-    } catch (error) {
-      console.error("Error fetching mirrors:", error);
-      throw error;
-    }
+    const response = await privateAxios.get<IMirrorResponse>("/users/mirrors", {
+      params: {
+        ...queryParams,
+        status:
+          (queryParams.status?.length ?? 0) > 0
+            ? queryParams.status?.join(",")
+            : undefined,
+      },
+    });
+    return {
+      data: {
+        ...response.data,
+        mirrors: response.data.mirrors.map((m) => new Mirror(m)),
+      },
+    };
   };
 
   return useQuery<MirrorsResponse, AxiosError>({

@@ -52,7 +52,7 @@ export const HomeHeader = () => {
               Pricing
             </a>
             <a
-              href="#support"
+              href="mailto:support@mirrordrive.xyz"
               className="text-foreground hover:text-primary transition-smooth"
             >
               Support

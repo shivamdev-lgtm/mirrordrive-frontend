@@ -32,7 +32,7 @@ export const MirrorGrid = ({
         <h2 className="text-2xl font-bold text-foreground">{caption}</h2>
         {isSuccess && (
           <div className="text-sm text-muted-foreground">
-            {data?.data.mirrors.length} total mirrors
+            {data?.data.total_count} total mirrors
           </div>
         )}
       </div>
