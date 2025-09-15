@@ -126,6 +126,10 @@ export const Index = () => {
           },
         },
         handler: function () {
+          toast({
+            title: "Subscription Successful",
+            description: "Welcome to Mirror Vault Premium!",
+          });
           navigate("/dashboard");
         },
       } as Partial<RazorpayOrderOptions> as RazorpayOrderOptions);
