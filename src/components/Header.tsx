@@ -5,9 +5,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Settings, User, LogOut } from "lucide-react";
+import { Settings, LogOut } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { CircularSpinner } from "./ui/circular-progress";
 import { Logo } from "./Logo";
@@ -52,15 +51,6 @@ export const Header = () => {
                   className="glass border-white/10"
                   align="end"
                 >
-                  <DropdownMenuItem className="hover:bg-white/10">
-                    <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-white/10">
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Account Settings</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-white/10" />
                   <DropdownMenuItem className="hover:bg-destructive/20 text-destructive">
                     <Button
                       variant="ghost"

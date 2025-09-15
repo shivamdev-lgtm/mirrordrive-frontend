@@ -7,10 +7,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Logo } from "./Logo";
 export const HomeHeader = () => {
   const { loginWithRedirect, isAuthenticated, isLoading, user, logout } =
@@ -89,15 +88,6 @@ export const HomeHeader = () => {
                 className="glass border-white/10"
                 align="end"
               >
-                <DropdownMenuItem className="hover:bg-white/10 flex items-center p-4 pt-4">
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="hover:bg-white/10 flex items-center p-4">
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Account Settings</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-white/10" />
                 <DropdownMenuItem className="hover:bg-destructive/20 text-destructive flex items-center p-4">
                   <Button
                     variant="ghost"
