@@ -28,6 +28,7 @@ import { useCreateSubscription } from "@/api/useCreateSubscription";
 import { RazorpayOrderOptions, useRazorpay } from "react-razorpay";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { CircularSpinner } from "@/components/ui/circular-progress";
 
 const features: {
   icon: typeof Download;
@@ -77,7 +78,8 @@ export const Index = () => {
 
   const { loginWithRedirect, isAuthenticated, loginWithPopup, user } =
     useAuth0();
-  const { mutateAsync } = useCreateSubscription();
+  const { mutateAsync, isPending: isRequestingPaymentLink } =
+    useCreateSubscription();
   const navigate = useNavigate();
   const { Razorpay, error: errorLoadingRazorpay } = useRazorpay();
   const { toast } = useToast();
@@ -226,7 +228,7 @@ export const Index = () => {
         </section>
 
         {/* Pricing Section */}
-        <section className="container mx-auto px-6 py-20" id="pricing">
+        <section className="container mx-auto px-6 py-16" id="pricing">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">Choose Your Plan</h2>
             <p className="text-xl text-muted-foreground">
@@ -282,10 +284,16 @@ export const Index = () => {
                       variant={plan.is_popular ? "premium" : "outline"}
                       className="w-full mt-auto"
                       size="lg"
-                      disabled={loadingPlan === plan.id}
+                      disabled={
+                        isRequestingPaymentLink || loadingPlan === plan.id
+                      }
                       onClick={() => onClickGetStarted(plan)}
                     >
-                      Get Started
+                      {isRequestingPaymentLink && loadingPlan === plan.id ? (
+                        <CircularSpinner size={16} strokeWidth={2} />
+                      ) : (
+                        "Get Started"
+                      )}
                     </Button>
                   </CardContent>
                 </Card>
@@ -294,24 +302,24 @@ export const Index = () => {
         </section>
 
         {/* CTA Section */}
-        <section className="container mx-auto px-6 py-20">
-          <Card className="glass border-glass-border text-center p-12">
+        <section className="container mx-auto px-4 sm:px-6 py-4 sm:py-20">
+          <Card className="glass border-glass-border text-center p-6 sm:p-12">
             <div className="max-w-2xl mx-auto space-y-6">
-              <h2 className="text-4xl font-bold bg-clip-text">
+              <h2 className="text-2xl sm:text-4xl font-bold bg-clip-text">
                 Ready to Start Mirroring?
               </h2>
-              <p className="text-xl text-muted-foreground">
+              <p className="text-base sm:text-xl text-muted-foreground">
                 Join thousands of users who trust Mirror Vault for their file
                 mirroring needs.
               </p>
               <Button
                 size="lg"
                 variant="premium"
-                className="text-lg px-8 py-6"
+                className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6"
                 onClick={() => loginWithRedirect()}
               >
                 Create Free Account
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
               </Button>
             </div>
           </Card>
