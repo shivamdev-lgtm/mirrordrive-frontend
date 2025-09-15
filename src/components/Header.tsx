@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Settings, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { CircularSpinner } from "./ui/circular-progress";
 import { Logo } from "./Logo";
@@ -22,10 +22,6 @@ export const Header = () => {
           <Logo />
 
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" className="glass-hover">
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
-            </Button>
             {isLoading ? (
               <CircularSpinner size={32} strokeWidth={8} />
             ) : isAuthenticated ? (
