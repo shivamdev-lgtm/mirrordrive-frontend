@@ -89,7 +89,7 @@ export const MirrorForm = () => {
   };
 
   return (
-    <Card className="glass glass-hover transition-smooth p-6">
+    <Card className="glass glass-hover transition-smooth p-6 h-fit">
       <div className="space-y-6">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg gradient-primary">
