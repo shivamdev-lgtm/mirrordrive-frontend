@@ -273,6 +273,8 @@ export const MirrorDetails = () => {
                         <Link
                           to={mirror.upload_url ?? "#"}
                           className="w-full gradient-primary p-4 rounded-lg flex items-center justify-center text-white font-medium hover:opacity-90 transition-smooth"
+                          target="_blank"
+                          rel="noopener noreferrer"
                         >
                           <Download className="h-4 w-4 mr-2" />
                           Download from Google Drive
