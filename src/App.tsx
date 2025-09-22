@@ -9,6 +9,7 @@ import { Auth0Provider } from "@auth0/auth0-react";
 import { MirrorDetails } from "./pages/MirrorDetails";
 import { Dashboard } from "./pages/Dashboard";
 import { RefundPolicy } from "./pages/RefundPolicy";
+import { Mirrors } from "./pages/Mirrors";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -27,6 +28,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/mirrors/" element={<Mirrors />} />
             <Route path="/mirrors/:id" element={<MirrorDetails />} />
             <Route path="/refund-policy" element={<RefundPolicy />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

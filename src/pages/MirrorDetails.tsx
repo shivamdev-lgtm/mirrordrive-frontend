@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Header } from "../components/Header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -67,6 +67,8 @@ export const MirrorDetails = () => {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   const getToken = useAuth0Token();
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -158,13 +160,15 @@ export const MirrorDetails = () => {
 
         <main className="container mx-auto px-6 py-8">
           {/* Back Button */}
-          <Link
-            to={"/dashboard"}
-            className="flex p-4 fit-content items-center mb-6 rounded-lg bg-transparent max-w-fit hover:bg-secondary/50"
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate(-1)}
+            className="mb-6 rounded-lg bg-transparent max-w-fit hover:bg-secondary/50"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Dashboard
-          </Link>
+            Back
+          </Button>
 
           {mirror === null && !error && (
             <div className="text-center text-muted-foreground">

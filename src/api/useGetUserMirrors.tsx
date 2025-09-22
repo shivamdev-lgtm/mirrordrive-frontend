@@ -17,17 +17,27 @@ interface IMirrorResponse {
   total_pages: number;
 }
 
-interface GetMirrorsParams {
+export enum GetMirrorsOrderByField {
+  CreatedAt = "created_at_utc",
+  UpdatedAt = "updated_at_utc",
+  Status = "status",
+  PostDownloadTask = "post_download_task",
+  Name = "name",
+  Size = "size",
+}
+
+export interface GetMirrorsParams {
   status?: TaskStatus[];
   limit?: number;
   page?: number;
-  order_by?: string;
+  order_by?: GetMirrorsOrderByField;
   order?: "asc" | "desc";
+  s?: string; // search query
 }
 
 export const useGetUserMirrors = (
-  options: Partial<UseQueryOptions<MirrorsResponse, AxiosError>> = {},
-  queryParams: GetMirrorsParams
+  queryParams: GetMirrorsParams,
+  options: Partial<UseQueryOptions<MirrorsResponse, AxiosError>> = {}
 ): UseQueryResult<MirrorsResponse, AxiosError> => {
   const privateAxios = useAxiosAuth();
 
@@ -57,6 +67,7 @@ export const useGetUserMirrors = (
       queryParams.status,
       queryParams.order_by,
       queryParams.order,
+      queryParams.s,
     ],
     queryFn: fetchMirrors,
     ...options,

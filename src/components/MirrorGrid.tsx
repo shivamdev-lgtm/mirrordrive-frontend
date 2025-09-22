@@ -1,8 +1,12 @@
-import { useGetUserMirrors } from "@/api/useGetUserMirrors";
+import {
+  GetMirrorsOrderByField,
+  useGetUserMirrors,
+} from "@/api/useGetUserMirrors";
 import { MirrorCard } from "./MirrorCard";
 import { CircularSpinner } from "./ui/circular-progress";
 import { useAuth0 } from "@auth0/auth0-react";
 import { TaskStatus } from "@/models/Mirror";
+import { Link } from "react-router-dom";
 
 export const MirrorGrid = ({
   caption = "Your Mirrors",
@@ -17,9 +21,15 @@ export const MirrorGrid = ({
   const { isAuthenticated } = useAuth0();
   const { isLoading, isSuccess, data } = useGetUserMirrors(
     {
-      enabled: isAuthenticated,
+      status,
+      page: 1,
+      limit: 6,
+      order_by: GetMirrorsOrderByField.CreatedAt,
+      order: "desc",
     },
-    { status, page: 1, limit: 6, order_by: "created_at_utc", order: "desc" }
+    {
+      enabled: isAuthenticated,
+    }
   );
 
   if (isSuccess && data.data.mirrors.length === 0 && !visibleIfEmpty) {
@@ -32,7 +42,9 @@ export const MirrorGrid = ({
         <h2 className="text-2xl font-bold text-foreground">{caption}</h2>
         {isSuccess && (
           <div className="text-sm text-muted-foreground">
-            {data?.data.total_count} total mirrors
+            <Link to="/mirrors" className="hover:underline">
+              {data?.data.total_count} total mirrors
+            </Link>
           </div>
         )}
       </div>
