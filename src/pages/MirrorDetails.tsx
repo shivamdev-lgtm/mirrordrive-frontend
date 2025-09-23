@@ -29,6 +29,10 @@ import { Mirror, PostDownloadTask, TaskStatus } from "@/models/Mirror";
 import { humanFileSize, timeAgo } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth0Token } from "@/hooks/useAuth0Token";
+import { useGetMirrorFiles } from "@/api/useGetMirrorFiles";
+import { FileTree } from "@/components/FileTree";
+import { CircularSpinner } from "@/components/ui/circular-progress";
+import { useMirrorItemsToFileNodes } from "@/hooks/useMirrorItemToFileNode";
 
 const getTypeIcon = (type: string) => {
   switch (type) {
@@ -67,8 +71,27 @@ export const MirrorDetails = () => {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   const getToken = useAuth0Token();
+  const {
+    data: mirrorFiles,
+    isLoading: isLoadingMirrorFiles,
+    isError: isErrorMirrorFiles,
+  } = useGetMirrorFiles(id ?? "", {
+    enabled: !!id && !!mirror && mirror.status === TaskStatus.Completed,
+  });
 
   const navigate = useNavigate();
+
+  const fileNode = useMirrorItemsToFileNodes(mirrorFiles?.data.files || []);
+
+  useEffect(() => {
+    if (isErrorMirrorFiles) {
+      toast({
+        title: "Error",
+        description: "Failed to load mirror files.",
+        variant: "destructive",
+      });
+    }
+  }, [isErrorMirrorFiles, toast]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -103,7 +126,7 @@ export const MirrorDetails = () => {
               try {
                 const parsed = JSON.parse(event.data);
                 if (isMounted) setMirror(new Mirror(parsed));
-              } catch (e) {
+              } catch {
                 setError("Failed to parse mirror details.");
               }
             },
@@ -113,7 +136,7 @@ export const MirrorDetails = () => {
             },
           }
         );
-      } catch (err) {
+      } catch {
         // Only set error if we didn't unmount/abort
         if (isMounted && !controller.signal.aborted) {
           setError("Failed to load mirror details.");
@@ -286,41 +309,36 @@ export const MirrorDetails = () => {
                       )}
                   </CardContent>
                 </Card>
-                {mirror?.files.length > 0 && (
+                {mirror?.status === TaskStatus.Completed && (
                   <Card className="glass">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
                         <FileText className="h-5 w-5" />
-                        Files ({mirror?.files.length})
+                        Files{" "}
+                        {mirrorFiles?.data.files.length && (
+                          <span>({mirrorFiles?.data.files.length})</span>
+                        )}
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-3">
-                        {mirror?.files.map((file, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between p-3 rounded-lg bg-secondary/30"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-4 h-4 rounded border-2 ${
-                                  file.selected
-                                    ? "bg-primary border-primary"
-                                    : "border-muted-foreground"
-                                }`}
-                              />
-                              <div>
-                                <div className="font-medium text-sm">
-                                  {file.name}
-                                </div>
-                                <div className="text-xs text-muted-foreground">
-                                  {humanFileSize(file.size_bytes)}
-                                </div>
-                              </div>
-                            </div>
+                      {!isLoadingMirrorFiles &&
+                        mirrorFiles?.data.files.length === 0 && (
+                          <div className="text-center text-sm text-muted-foreground">
+                            No files available.
                           </div>
-                        ))}
-                      </div>
+                        )}
+
+                      {isLoadingMirrorFiles ? (
+                        <div className="flex items-center justify-center py-4">
+                          <CircularSpinner size={32} strokeWidth={4} />
+                        </div>
+                      ) : (
+                        <div>
+                          {Object.values(fileNode).map((node) => (
+                            <FileTree key={node.index} node={node} />
+                          ))}
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )}

@@ -16,7 +16,7 @@ export function FileTree({
   field,
 }: {
   node: FileNode;
-  field: ControllerRenderProps<FieldValues, "selectedFiles">;
+  field?: ControllerRenderProps<FieldValues, "selectedFiles">;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -50,19 +50,21 @@ export function FileTree({
   // file
   return (
     <div className="flex items-center gap-2 ml-8">
-      <Checkbox
-        id={node.fullPath}
-        checked={field.value?.includes(node.index)}
-        onCheckedChange={(checked) => {
-          if (node.index === undefined) return;
+      {!!field && (
+        <Checkbox
+          id={node.fullPath}
+          checked={field.value?.includes(node.index)}
+          onCheckedChange={(checked) => {
+            if (node.index === undefined) return;
 
-          const newValue = checked
-            ? [...(field.value ?? []), node.index]
-            : field.value.filter((f) => f !== node.index);
+            const newValue = checked
+              ? [...(field.value ?? []), node.index]
+              : field.value.filter((f) => f !== node.index);
 
-          field.onChange(newValue);
-        }}
-      />
+            field.onChange(newValue);
+          }}
+        />
+      )}
       <Label
         htmlFor={node.fullPath}
         className="flex items-center gap-2 text-sm cursor-pointer"
