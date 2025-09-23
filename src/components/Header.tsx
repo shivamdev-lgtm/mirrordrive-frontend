@@ -155,7 +155,13 @@ export const Header = () => {
                   <Button
                     variant="ghost"
                     className="w-full justify-start p-2"
-                    onClick={() => logout()}
+                    onClick={() =>
+                      logout({
+                        logoutParams: {
+                          returnTo: window.location.origin,
+                        },
+                      })
+                    }
                   >
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Sign out</span>

@@ -90,7 +90,13 @@ export const HomeHeader = () => {
                 >
                   <DropdownMenuItem
                     className="hover:bg-destructive/20 text-destructive flex items-center p-4"
-                    onClick={() => logout()}
+                    onClick={() =>
+                      logout({
+                        logoutParams: {
+                          returnTo: window.location.origin,
+                        },
+                      })
+                    }
                   >
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Sign out</span>
