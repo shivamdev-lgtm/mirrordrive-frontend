@@ -25,8 +25,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import heroBackground from "../assets/hero-bg.jpg";
+import { FileTree, type FileNode } from "../components/FileTree";
 
-// Mock data - in real app this would come from API
+// Mock data with recursive folder structure - in real app this would come from API
 const mockMirror = {
   id: "1",
   title: "Ubuntu 22.04.3 Desktop ISO",
@@ -44,10 +45,122 @@ const mockMirror = {
   shareUrl: "https://mirror-vault.com/share/ubuntu-desktop-iso",
   originalUrl: "magnet:?xt=urn:btih:example123&dn=Ubuntu+22.04.3",
   files: [
-    { name: "ubuntu-22.04.3-desktop-amd64.iso", size: "4.7 GB", selected: true },
-    { name: "README.txt", size: "2.1 KB", selected: true },
-    { name: "SHA256SUMS", size: "156 B", selected: false }
-  ],
+    {
+      name: "ubuntu-22.04.3-desktop-amd64.iso",
+      size: "4.7 GB",
+      selected: true,
+      type: "file" as const
+    },
+    {
+      name: "documentation",
+      selected: true,
+      type: "folder" as const,
+      children: [
+        {
+          name: "README.txt",
+          size: "2.1 KB",
+          selected: true,
+          type: "file" as const
+        },
+        {
+          name: "guides",
+          selected: false,
+          type: "folder" as const,
+          children: [
+            {
+              name: "installation-guide.pdf",
+              size: "850 KB",
+              selected: false,
+              type: "file" as const
+            },
+            {
+              name: "troubleshooting.md",
+              size: "15 KB",
+              selected: false,
+              type: "file" as const
+            }
+          ]
+        },
+        {
+          name: "changelog.txt",
+          size: "5.2 KB",
+          selected: true,
+          type: "file" as const
+        }
+      ]
+    },
+    {
+      name: "checksums",
+      selected: false,
+      type: "folder" as const,
+      children: [
+        {
+          name: "SHA256SUMS",
+          size: "156 B",
+          selected: false,
+          type: "file" as const
+        },
+        {
+          name: "SHA256SUMS.gpg",
+          size: "833 B",
+          selected: false,
+          type: "file" as const
+        }
+      ]
+    },
+    {
+      name: "extras",
+      selected: false,
+      type: "folder" as const,
+      children: [
+        {
+          name: "wallpapers",
+          selected: false,
+          type: "folder" as const,
+          children: [
+            {
+              name: "ubuntu-default.jpg",
+              size: "2.1 MB",
+              selected: false,
+              type: "file" as const
+            },
+            {
+              name: "community",
+              selected: false,
+              type: "folder" as const,
+              children: [
+                {
+                  name: "sunset.jpg",
+                  size: "1.8 MB",
+                  selected: false,
+                  type: "file" as const
+                },
+                {
+                  name: "mountains.jpg",
+                  size: "2.3 MB",
+                  selected: false,
+                  type: "file" as const
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: "fonts",
+          selected: false,
+          type: "folder" as const,
+          children: [
+            {
+              name: "ubuntu-font-family.zip",
+              size: "1.2 MB",
+              selected: false,
+              type: "file" as const
+            }
+          ]
+        }
+      ]
+    }
+  ] as FileNode[],
   settings: {
     extractAfterDownload: false,
     deleteAfterExtract: true,
@@ -86,6 +199,22 @@ const MirrorDetails = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  const handleToggleFileSelection = (path: string[]) => {
+    // In real app, this would update the selection state
+    console.log('Toggle selection for:', path.join('/'));
+  };
+
+  const getTotalFileCount = (files: FileNode[]): number => {
+    return files.reduce((count, file) => {
+      if (file.type === 'file') {
+        return count + 1;
+      } else if (file.children) {
+        return count + getTotalFileCount(file.children);
+      }
+      return count;
+    }, 0);
   };
 
   return (
@@ -179,27 +308,20 @@ const MirrorDetails = () => {
                 </CardContent>
               </Card>
 
-              {/* File List */}
+              {/* File Tree */}
               <Card className="glass">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="h-5 w-5" />
-                    Files ({mockMirror.files.length})
+                    Files ({getTotalFileCount(mockMirror.files)} files, {mockMirror.files.length} items)
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    {mockMirror.files.map((file, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 rounded-lg bg-secondary/30">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-4 h-4 rounded border-2 ${file.selected ? 'bg-primary border-primary' : 'border-muted-foreground'}`} />
-                          <div>
-                            <div className="font-medium text-sm">{file.name}</div>
-                            <div className="text-xs text-muted-foreground">{file.size}</div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="max-h-96 overflow-y-auto">
+                    <FileTree 
+                      files={mockMirror.files} 
+                      onToggleSelect={handleToggleFileSelection}
+                    />
                   </div>
                 </CardContent>
               </Card>
