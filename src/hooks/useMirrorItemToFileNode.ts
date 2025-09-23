@@ -20,6 +20,7 @@ export const useMirrorItemsToFileNodes = (items: MirrorItem[]) => {
           // It's a folder
           result[item.name] = {
             name: item.name,
+            mimeType: item.mime_type,
             children: convert(item.files, fullPath),
             fullPath,
           };
@@ -28,6 +29,7 @@ export const useMirrorItemsToFileNodes = (items: MirrorItem[]) => {
           result[item.name] = {
             name: item.name,
             index,
+            mimeType: item.mime_type,
             length: item.size,
             fullPath,
           };

@@ -2,8 +2,13 @@ import { useState } from "react";
 import {
   ChevronRight,
   ChevronDown,
-  File as FileIcon,
   Folder,
+  FileText,
+  Film,
+  Music,
+  Archive,
+  Image,
+  File,
 } from "lucide-react";
 import { Checkbox } from "./ui/checkbox";
 import { Label } from "./ui/label";
@@ -69,9 +74,55 @@ export function FileTree({
         htmlFor={node.fullPath}
         className="flex items-center gap-2 text-sm cursor-pointer"
       >
-        <FileIcon size={16} />
+        <CustomFileIcon node={node} />
         {node.name} ({humanFileSize(node?.length)})
       </Label>
     </div>
   );
 }
+
+const CustomFileIcon = ({ node }: { node: FileNode }) => {
+  if (!node.name) return <File className="w-4 h-4" />;
+
+  // Prefer mimeType if available
+  if (node.mimeType) {
+    if (node.mimeType.startsWith("video")) return <Film className="w-4 h-4" />;
+    if (node.mimeType.startsWith("audio")) return <Music className="w-4 h-4" />;
+    if (node.mimeType.startsWith("image")) return <Image className="w-4 h-4" />;
+    if (
+      node.mimeType === "application/zip" ||
+      node.mimeType === "application/x-rar-compressed"
+    )
+      return <Archive className="w-4 h-4" />;
+    if (node.mimeType.startsWith("text"))
+      return <FileText className="w-4 h-4" />;
+  }
+
+  // Fallback: check file extension
+  const ext = node.name.split(".").pop()?.toLowerCase();
+  switch (ext) {
+    case "mp4":
+    case "mkv":
+    case "mov":
+      return <Film className="w-4 h-4" />;
+    case "mp3":
+    case "wav":
+      return <Music className="w-4 h-4" />;
+    case "jpg":
+    case "jpeg":
+    case "png":
+    case "gif":
+      return <Image className="w-4 h-4" />;
+    case "zip":
+    case "rar":
+    case "7z":
+      return <Archive className="w-4 h-4" />;
+    case "txt":
+    case "md":
+    case "csv":
+    case "json":
+      return <FileText className="w-4 h-4" />;
+    default:
+      return <File className="w-4 h-4" />;
+  }
+};

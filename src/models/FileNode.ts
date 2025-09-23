@@ -10,4 +10,5 @@ export type FileNode = {
   length?: number; // only for files
   children?: Record<string, FileNode>;
   fullPath?: string;
+  mimeType?: string;
 };
