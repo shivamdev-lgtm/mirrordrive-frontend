@@ -112,9 +112,7 @@ export const Mirrors = () => {
         : debouncedSearchQuery.trim(),
   });
 
-  const totalPages = Math.ceil(
-    (filteredMirrors?.data.total_count ?? 0) / itemsPerPage
-  );
+  const totalPages = filteredMirrors?.data.total_pages || 1;
 
   const handleSort = (field: GetMirrorsOrderByField) => {
     if (sortField === field) {
@@ -176,8 +174,8 @@ export const Mirrors = () => {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-xl">Mirrors Overview</CardTitle>
                 <div className="text-sm text-muted-foreground">
-                  {filteredMirrors?.data.mirrors.length ?? 0} mirror
-                  {filteredMirrors?.data.mirrors.length !== 1 ? "s" : ""} found
+                  {filteredMirrors?.data.total_count ?? 0} mirror
+                  {filteredMirrors?.data.total_count !== 1 ? "s" : ""} found
                 </div>
               </div>
 
@@ -338,7 +336,7 @@ export const Mirrors = () => {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ) : filteredMirrors?.data.mirrors.length === 0 ? (
+                    ) : filteredMirrors?.data.total_count === 0 ? (
                       <TableRow>
                         <TableCell
                           colSpan={7}
@@ -480,7 +478,7 @@ export const Mirrors = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground">
                       Page {currentPage} of {totalPages} (
-                      {filteredMirrors?.data.mirrors.length} total)
+                      {filteredMirrors?.data.total_count} total)
                     </span>
 
                     <div className="flex items-center gap-1">
