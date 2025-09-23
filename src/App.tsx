@@ -18,6 +18,7 @@ const App = () => (
     clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
     authorizationParams={{
       redirect_uri: window.location.origin + "/dashboard",
+      audience: import.meta.env.VITE_AUTH0_AUDIENCE,
     }}
   >
     <QueryClientProvider client={queryClient}>
