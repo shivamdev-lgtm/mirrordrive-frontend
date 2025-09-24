@@ -18,6 +18,7 @@ import {
   FolderTree,
   Archive,
   Package,
+  Info,
 } from "lucide-react";
 import { useEnqueueMirrorMutation } from "@/api/useCreateMirror";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +31,12 @@ import * as z from "zod";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { TorrentFileSelectorDialogue } from "./TorrentFileSelectorDialogue";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./ui/tooltip";
 
 type FormValues = z.infer<typeof MirrorRequestSchema>;
 
@@ -292,6 +299,25 @@ export const MirrorForm = () => {
                           <FolderTree className="h-4 w-4" />
                           Extract archives (.zip, .rar, etc.)
                         </Label>
+
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                className="ml-2 text-muted-foreground hover:text-foreground"
+                              >
+                                <Info className="h-4 w-4" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>
+                                Ignored if not of types: .zip, .rar, .7z,
+                                .tar.gz
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </div>
                       <div className="flex items-center space-x-3 p-3 glass-subtle rounded-lg">
                         <RadioGroupItem value="archive" id="archive" />
@@ -302,6 +328,23 @@ export const MirrorForm = () => {
                           <Archive className="h-4 w-4" />
                           Compress to .zip
                         </Label>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                className="ml-2 text-muted-foreground hover:text-foreground"
+                              >
+                                <Info className="h-4 w-4" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>
+                                Useful for downloading torrents with many files
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </div>
                     </RadioGroup>
                     <FormMessage />
