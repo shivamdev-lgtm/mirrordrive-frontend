@@ -41,11 +41,11 @@ export const Sidebar = () => {
   return (
     <aside
       className={cn(
-        "hidden min-h-svh shrink-0 border-r border-border-subtle bg-surface-1 transition-[width] duration-200 ease-out lg:flex lg:flex-col",
+        "hidden h-svh min-h-0 shrink-0 overflow-hidden border-r border-border-subtle bg-surface-1 transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:flex lg:flex-col",
         collapsed ? "w-16" : "w-60"
       )}
     >
-      <div className="flex h-16 items-center justify-between border-b border-border-subtle px-3">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-border-subtle px-3">
         <Logo compact={collapsed} />
         {!collapsed && (
           <Button
@@ -73,7 +73,7 @@ export const Sidebar = () => {
         </Button>
       )}
 
-      <nav className="flex-1 space-y-1 px-2 py-4">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-4">
         {navItems.map((item) => {
           const active = pathname === item.route || pathname.startsWith(`${item.route}/`);
           return (
@@ -112,7 +112,7 @@ export const Sidebar = () => {
         ))}
       </nav>
 
-      <div className="border-t border-border-subtle p-3">
+      <div className="shrink-0 border-t border-border-subtle p-3">
         <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
           <Avatar className="h-9 w-9">
             <AvatarImage src={user?.picture} />

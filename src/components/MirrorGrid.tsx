@@ -16,19 +16,26 @@ export const MirrorGrid = ({
   caption = "Your Mirrors",
   status = [],
   visibleIfEmpty = false,
+  autoRefresh = true,
 }: {
   caption?: string;
   status?: TaskStatus[];
   visibleIfEmpty?: boolean;
   autoRefresh?: boolean;
 }) => {
-  const { isLoading, isSuccess, data } = useGetUserMirrors({
-    status,
-    page: 1,
-    limit: 6,
-    order_by: GetMirrorsOrderByField.CreatedAt,
-    order: "desc",
-  });
+  const { isLoading, isSuccess, data } = useGetUserMirrors(
+    {
+      status,
+      page: 1,
+      limit: 6,
+      order_by: GetMirrorsOrderByField.CreatedAt,
+      order: "desc",
+    },
+    {
+      refetchInterval: autoRefresh ? 5000 : false,
+      refetchIntervalInBackground: true,
+    }
+  );
 
   if (isSuccess && data.data.mirrors.length === 0 && !visibleIfEmpty) {
     return null;

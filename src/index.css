@@ -72,27 +72,30 @@
   }
 
   .dark {
-    --surface-0: 220 14% 4%;
-    --surface-1: 220 13% 7%;
-    --surface-2: 220 12% 10%;
-    --surface-3: 220 11% 14%;
-    --surface-4: 220 10% 18%;
+    --surface-0: 340 18% 4%;
+    --surface-1: 340 16% 7%;
+    --surface-2: 340 14% 10%;
+    --surface-3: 340 13% 14%;
+    --surface-4: 340 12% 18%;
 
-    --border-subtle: 220 12% 16%;
-    --border-default: 220 12% 20%;
-    --border-strong: 220 10% 28%;
+    --border-subtle: 342 14% 17%;
+    --border-default: 342 16% 22%;
+    --border-strong: 342 18% 31%;
 
-    --text-primary: 220 10% 96%;
-    --text-secondary: 220 8% 64%;
-    --text-tertiary: 220 6% 44%;
+    --text-primary: 345 18% 96%;
+    --text-secondary: 345 9% 67%;
+    --text-tertiary: 345 7% 47%;
 
-    --accent-blue-muted: 217 50% 16%;
-    --accent-blue-text: 217 92% 72%;
+    --accent-blue: 343 92% 58%;
+    --accent-blue-hover: 354 96% 64%;
+    --accent-blue-muted: 342 58% 16%;
+    --accent-blue-text: 343 95% 72%;
 
     --success-muted: 152 40% 12%;
     --warning-muted: 38 50% 12%;
     --error-muted: 0 40% 12%;
-    --info-muted: 200 40% 12%;
+    --info: 332 78% 63%;
+    --info-muted: 332 42% 14%;
   }
 
   * {

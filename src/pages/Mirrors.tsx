@@ -143,17 +143,23 @@ export const Mirrors = () => {
     data: mirrors,
     isLoading,
     isError,
-  } = useGetUserMirrors({
-    limit: itemsPerPage,
-    page: currentPage,
-    status: selectedFilter?.statuses,
-    order_by: selectedSort.field,
-    order: selectedSort.order,
-    s:
-      debouncedSearchQuery.trim() === "" || debouncedSearchQuery.length < 3
-        ? undefined
-        : debouncedSearchQuery.trim(),
-  });
+  } = useGetUserMirrors(
+    {
+      limit: itemsPerPage,
+      page: currentPage,
+      status: selectedFilter?.statuses,
+      order_by: selectedSort.field,
+      order: selectedSort.order,
+      s:
+        debouncedSearchQuery.trim() === "" || debouncedSearchQuery.length < 3
+          ? undefined
+          : debouncedSearchQuery.trim(),
+    },
+    {
+      refetchInterval: 5000,
+      refetchIntervalInBackground: true,
+    }
+  );
 
   const totalPages = mirrors?.data.total_pages || 1;
 
