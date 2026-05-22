@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import {
+  ArrowDown,
   ArrowRight,
   CheckCircle,
   Cloud,
@@ -70,6 +71,24 @@ const useCases = [
   "Packaging completed downloads for sharing",
 ];
 
+const flowSummary = [
+  {
+    label: "Source types",
+    value: "Links, torrents, media",
+    icon: Link2,
+  },
+  {
+    label: "Destination",
+    value: "Google Drive",
+    icon: Cloud,
+  },
+  {
+    label: "Status",
+    value: "Live progress",
+    icon: RadioTower,
+  },
+];
+
 export const About = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -135,16 +154,16 @@ export const About = () => {
                     {mirrorSteps.map((step, index) => (
                       <div
                         key={step.title}
-                        className="rounded-2xl border border-border-subtle bg-surface-2 p-4"
+                        className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface-2 p-4 pr-16"
                       >
-                        <div className="flex gap-3">
+                        <p className="absolute right-4 top-3 font-mono text-3xl font-semibold leading-none text-primary/25 tabular">
+                          0{index + 1}
+                        </p>
+                        <div className="flex flex-col gap-3 sm:flex-row">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
                             <step.icon className="h-5 w-5" />
                           </div>
-                          <div>
-                            <p className="font-mono text-xs text-primary tabular">
-                              0{index + 1}
-                            </p>
+                          <div className="min-w-0">
                             <h3 className="font-semibold">{step.title}</h3>
                             <p className="mt-1 text-sm text-text-secondary">
                               {step.description}
@@ -161,20 +180,32 @@ export const About = () => {
         </section>
 
         <section className="border-b border-border-subtle bg-surface-1">
-          <div className="container mx-auto grid gap-4 px-4 py-10 sm:px-6 md:grid-cols-3">
-            {[
-              ["Source types", "Links, torrents, media"],
-              ["Destination", "Google Drive"],
-              ["Status", "Live progress"],
-            ].map(([label, value]) => (
-              <div
-                key={label}
-                className="rounded-2xl border border-border-subtle bg-surface-2 p-5"
-              >
-                <p className="text-sm text-text-tertiary">{label}</p>
-                <p className="mt-2 text-2xl font-semibold">{value}</p>
-              </div>
-            ))}
+          <div className="container mx-auto px-4 py-10 sm:px-6">
+            <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
+              {flowSummary.map((item, index) => (
+                <div key={item.label} className="contents">
+                  <div className="relative z-10 rounded-2xl border border-border-subtle bg-surface-2 p-5 shadow-soft">
+                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <p className="text-sm text-text-tertiary">{item.label}</p>
+                    <p className="mt-2 text-2xl font-semibold leading-tight">
+                      {item.value}
+                    </p>
+                  </div>
+                  {index < flowSummary.length - 1 && (
+                    <div className="flex h-10 items-center justify-center md:h-auto md:min-w-14">
+                      <div className="relative h-full w-px bg-gradient-to-b from-primary/20 via-primary/80 to-primary/20 md:h-px md:w-full md:bg-gradient-to-r">
+                        <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-primary/30 bg-surface-1 text-primary shadow-soft">
+                          <ArrowDown className="h-4 w-4 md:hidden" />
+                          <ArrowRight className="hidden h-4 w-4 md:block" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

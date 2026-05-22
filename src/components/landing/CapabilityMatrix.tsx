@@ -47,6 +47,12 @@ const CapabilityValue = ({ enabled }: { enabled: boolean }) => {
   );
 };
 
+const capabilityTypes = [
+  { key: "url", label: "URL" },
+  { key: "torrent", label: "Torrent" },
+  { key: "media", label: "Media" },
+] as const;
+
 export const CapabilityMatrix = () => {
   return (
     <section id="capabilities" className="container mx-auto px-4 py-16 sm:px-6">
@@ -64,7 +70,31 @@ export const CapabilityMatrix = () => {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-border-subtle bg-surface-2 shadow-soft">
+      <div className="space-y-3 min-[375px]:hidden">
+        {rows.map((row) => (
+          <div
+            key={row.capability}
+            className="rounded-2xl border border-border-subtle bg-surface-2 p-4 shadow-soft"
+          >
+            <h3 className="text-sm font-semibold">{row.capability}</h3>
+            <div className="mt-3 grid gap-2">
+              {capabilityTypes.map((type) => (
+                <div
+                  key={type.key}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-1 px-3 py-2 text-sm"
+                >
+                  <span className="text-xs font-semibold uppercase text-text-tertiary">
+                    {type.label}
+                  </span>
+                  <CapabilityValue enabled={row[type.key]} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-3xl border border-border-subtle bg-surface-2 shadow-soft min-[375px]:block">
         <div className="grid grid-cols-[1.4fr_repeat(3,0.8fr)] border-b border-border-subtle bg-surface-3 px-4 py-3 text-xs font-semibold uppercase text-text-secondary">
           <span>Capability</span>
           <span>URL</span>

@@ -46,6 +46,7 @@
     --primary: var(--accent-blue);
     --primary-foreground: 0 0% 100%;
     --primary-glow: var(--accent-blue-hover);
+    --primary-hover: var(--accent-blue-hover);
     --secondary: var(--surface-3);
     --secondary-foreground: var(--text-primary);
     --muted: var(--surface-2);
@@ -72,11 +73,11 @@
   }
 
   .dark {
-    --surface-0: 340 12% 2%;
-    --surface-1: 340 11% 4%;
-    --surface-2: 340 10% 7%;
-    --surface-3: 340 9% 10%;
-    --surface-4: 340 8% 14%;
+    --surface-0: 340 12% 5%;
+    --surface-1: 340 11% 7%;
+    --surface-2: 340 10% 9%;
+    --surface-3: 340 9% 12%;
+    --surface-4: 340 8% 16%;
 
     --border-subtle: 342 12% 13%;
     --border-default: 342 14% 18%;
@@ -88,6 +89,7 @@
 
     --accent-blue: 343 92% 58%;
     --accent-blue-hover: 354 96% 64%;
+    --primary-hover: 346 82% 40%;
     --accent-blue-muted: 342 58% 16%;
     --accent-blue-text: 343 95% 72%;
 
@@ -211,6 +213,16 @@
       transform var(--duration-instant) var(--ease-in-out);
   }
 
+  .button-transition {
+    transition:
+      background-color 240ms var(--ease-out),
+      border-color 240ms var(--ease-out),
+      color 220ms var(--ease-out),
+      box-shadow 240ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      filter 240ms var(--ease-out);
+  }
+
   .text-balance {
     text-wrap: balance;
   }
@@ -257,8 +269,8 @@
 
   .bg-grid-pattern {
     background-image:
-      linear-gradient(hsl(var(--border-default) / 0.42) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--border-default) / 0.42) 1px, transparent 1px);
+      linear-gradient(hsl(var(--border-default) / 0.62) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, hsl(var(--border-default) / 0.62) 1.5px, transparent 1.5px);
     background-size: 64px 64px;
   }
 
@@ -362,14 +374,77 @@
     background-color: hsl(var(--primary) / 0.24);
   }
 
-  .social-proof-fade {
-    mask-image: linear-gradient(to bottom, black 0%, black 68%, transparent 100%);
+  .social-proof-edge {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black min(8vw, 5rem),
+      black calc(100% - min(8vw, 5rem)),
+      transparent 100%
+    );
+  }
+
+  .social-proof-depth {
+    mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);
+  }
+
+  .social-proof-top-fade {
+    height: 8rem;
+    background:
+      linear-gradient(
+        to bottom,
+        hsl(var(--surface-0) / 0.98),
+        hsl(var(--surface-0) / 0.68) 28%,
+        hsl(var(--surface-0) / 0.16) 58%,
+        transparent 76%
+      );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  @media (min-width: 640px) {
+    .social-proof-top-fade {
+      height: 10.5rem;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+  }
+
+  .social-proof-row {
+    display: flex;
+    min-width: max-content;
+  }
+
+  .social-proof-track {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+    padding-inline: 0.5rem;
+    will-change: transform;
+    animation-duration: var(--social-proof-duration, 58s);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .social-proof-track-forward {
+    animation-name: social-proof-drift-forward;
+  }
+
+  .social-proof-track-reverse {
+    animation-name: social-proof-drift-reverse;
   }
 
   .social-proof-card {
     background:
       linear-gradient(145deg, hsl(var(--surface-2) / 0.94), hsl(var(--surface-1) / 0.94)),
       radial-gradient(circle at 10% 0%, hsl(var(--primary) / 0.12), transparent 14rem);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--text-primary) / 0.04),
+      0 16px 44px hsl(var(--text-primary) / 0.07);
+  }
+
+  .social-proof-track:hover {
+    animation-play-state: paused;
   }
 
   .dark .social-proof-card:hover {
@@ -432,6 +507,24 @@
   }
 }
 
+@keyframes social-proof-drift-forward {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes social-proof-drift-reverse {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 @keyframes theme-reveal {
   from {
     clip-path: circle(
@@ -471,5 +564,10 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
+  }
+
+  .social-proof-track {
+    animation: none !important;
+    transform: none !important;
   }
 }

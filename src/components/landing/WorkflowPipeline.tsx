@@ -56,7 +56,7 @@ export const WorkflowPipeline = () => {
           {steps.map((step, index) => (
             <div
               key={step.title}
-              className="relative rounded-2xl border border-border-subtle bg-surface-2 p-5 shadow-soft"
+              className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface-2 p-5 pr-20 shadow-soft xl:pr-5"
             >
               {index < steps.length - 1 && (
                 <div className="absolute left-[calc(100%-0.5rem)] top-9 hidden h-px w-4 bg-border-strong xl:block" />
@@ -64,7 +64,7 @@ export const WorkflowPipeline = () => {
               <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
                 <step.icon className="h-5 w-5" />
               </div>
-              <p className="font-mono text-xs text-primary tabular">
+              <p className="pointer-events-none absolute right-4 top-4 font-mono text-4xl font-semibold leading-none text-primary/20 tabular md:top-5 md:text-5xl xl:right-3 xl:top-3 xl:text-4xl xl:text-primary/15">
                 0{index + 1}
               </p>
               <h3 className="mt-2 text-lg font-semibold">{step.title}</h3>

@@ -51,11 +51,11 @@ export const HeroConsolePreview = () => {
   return (
     <div className="relative mx-auto w-full max-w-xl">
       <div className="absolute -inset-4 rounded-[2rem] bg-primary/10 blur-3xl" />
-      <div className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface-2/90 p-4 shadow-soft enterprise-ring">
+      <div className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface-2/90 p-3 shadow-soft enterprise-ring min-[375px]:p-4">
         <div className="absolute inset-0 bg-dot-pattern opacity-30 masked-fade" />
-        <div className="relative rounded-2xl border border-border-subtle bg-surface-1/90 p-4">
-          <div className="mb-5 flex items-start justify-between gap-4">
-            <div>
+        <div className="relative rounded-2xl border border-border-subtle bg-surface-1/90 p-3 min-[375px]:p-4">
+          <div className="mb-5 flex flex-col gap-4 min-[375px]:flex-row min-[375px]:items-start min-[375px]:justify-between">
+            <div className="min-w-0">
               <Badge className="mb-3 bg-primary/15 text-primary">
                 Live preview
               </Badge>
@@ -74,18 +74,23 @@ export const HeroConsolePreview = () => {
             {pipelineRows.map((row) => (
               <div
                 key={row.name}
-                className="rounded-2xl border border-border-subtle bg-surface-2 p-4"
+                className="rounded-2xl border border-border-subtle bg-surface-2 p-3 min-[375px]:p-4"
               >
-                <div className="mb-3 flex items-start gap-3">
-                  <div className={`rounded-lg bg-surface-3 p-2 ${row.tone}`}>
-                    <row.icon className="h-4 w-4" />
+                <div className="mb-3 flex flex-col gap-3 min-[375px]:flex-row min-[375px]:items-start">
+                  <div className="flex items-center justify-between gap-3 min-[375px]:block">
+                    <div className={`rounded-lg bg-surface-3 p-2 ${row.tone}`}>
+                      <row.icon className="h-4 w-4" />
+                    </div>
+                    <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-text-secondary min-[375px]:hidden">
+                      {row.status}
+                    </span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-3">
                       <p className="truncate text-sm font-semibold">
                         {row.name}
                       </p>
-                      <span className="shrink-0 rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-text-secondary">
+                      <span className="hidden shrink-0 rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-text-secondary min-[375px]:inline-flex">
                         {row.status}
                       </span>
                     </div>
@@ -93,8 +98,8 @@ export const HeroConsolePreview = () => {
                   </div>
                 </div>
                 <Progress value={row.value} />
-                <div className="mt-2 flex items-center justify-between text-xs text-text-secondary">
-                  <span>{row.meta}</span>
+                <div className="mt-2 flex flex-col gap-1 text-xs text-text-secondary min-[375px]:flex-row min-[375px]:items-center min-[375px]:justify-between">
+                  <span className="min-w-0 break-words">{row.meta}</span>
                   <span className="font-mono tabular">{row.value}%</span>
                 </div>
               </div>
