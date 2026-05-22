@@ -2,12 +2,17 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   CreditCard,
+  Download,
   Layers3,
+  LayoutDashboard,
   LogIn,
+  LogOut,
   Mail,
   Menu,
+  Settings,
   ShieldCheck,
   Sparkles,
+  UserCircle,
   UserPlus,
   Workflow,
 } from "lucide-react";
@@ -18,6 +23,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -90,15 +97,60 @@ export const HomeHeader = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="border-border-subtle bg-surface-3"
+                  className="w-72 border-border-subtle bg-surface-3 p-2"
                 >
+                  <DropdownMenuLabel className="p-2">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={user?.picture} />
+                        <AvatarFallback className="bg-primary/15 text-sm text-primary">
+                          {(user?.name ?? user?.email ?? "U").slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {user?.name ?? "MirrorDrive user"}
+                        </p>
+                        <p className="truncate text-xs font-normal text-text-secondary">
+                          {user?.email ?? "Signed in"}
+                        </p>
+                      </div>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate("/dashboard")}>
+                    <LayoutDashboard className="mr-2 h-4 w-4 text-primary" />
+                    Dashboard
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/mirrors")}>
+                    <Download className="mr-2 h-4 w-4 text-primary" />
+                    Mirror history
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/profile")}>
+                    <UserCircle className="mr-2 h-4 w-4 text-primary" />
+                    View profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/settings")}>
+                    <Settings className="mr-2 h-4 w-4 text-primary" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled>
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Billing
+                    <span className="ml-auto text-xs text-text-tertiary">
+                      Soon
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
+                    className="text-error focus:text-error"
                     onClick={() =>
                       logout({
                         logoutParams: { returnTo: window.location.origin },
                       })
                     }
                   >
+                    <LogOut className="mr-2 h-4 w-4" />
                     Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -187,6 +239,30 @@ export const HomeHeader = () => {
                       onClick={() => navigate("/dashboard")}
                     >
                       Open dashboard
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="w-full justify-start"
+                      onClick={() => navigate("/mirrors")}
+                    >
+                      <Download className="h-4 w-4" />
+                      Mirror history
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="w-full justify-start"
+                      onClick={() => navigate("/profile")}
+                    >
+                      <UserCircle className="h-4 w-4" />
+                      View profile
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="w-full justify-start"
+                      onClick={() => navigate("/settings")}
+                    >
+                      <Settings className="h-4 w-4" />
+                      Settings
                     </Button>
                     <Button
                       variant="secondary"

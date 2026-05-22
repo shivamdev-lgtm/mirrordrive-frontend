@@ -7,12 +7,16 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 const getPageTitle = (pathname: string) => {
   if (pathname.startsWith("/mirrors/")) return "Mirror details";
   if (pathname.startsWith("/mirrors")) return "Mirrors";
+  if (pathname.startsWith("/profile")) return "Profile";
+  if (pathname.startsWith("/settings")) return "Settings";
   return "Dashboard";
 };
 
 const getBreadcrumb = (pathname: string) => {
   if (pathname.startsWith("/mirrors/")) return ["Mirrors", "Details"];
   if (pathname.startsWith("/mirrors")) return ["Workspace", "Mirrors"];
+  if (pathname.startsWith("/profile")) return ["Account", "Profile"];
+  if (pathname.startsWith("/settings")) return ["Workspace", "Settings"];
   return ["Workspace", "Dashboard"];
 };
 

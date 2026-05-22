@@ -72,15 +72,15 @@
   }
 
   .dark {
-    --surface-0: 340 18% 4%;
-    --surface-1: 340 16% 7%;
-    --surface-2: 340 14% 10%;
-    --surface-3: 340 13% 14%;
-    --surface-4: 340 12% 18%;
+    --surface-0: 340 12% 2%;
+    --surface-1: 340 11% 4%;
+    --surface-2: 340 10% 7%;
+    --surface-3: 340 9% 10%;
+    --surface-4: 340 8% 14%;
 
-    --border-subtle: 342 14% 17%;
-    --border-default: 342 16% 22%;
-    --border-strong: 342 18% 31%;
+    --border-subtle: 342 12% 13%;
+    --border-default: 342 14% 18%;
+    --border-strong: 342 16% 26%;
 
     --text-primary: 345 18% 96%;
     --text-secondary: 345 9% 67%;
@@ -105,6 +105,8 @@
   html {
     background: hsl(var(--background));
     color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   html.dark {
@@ -131,6 +133,31 @@
   ::selection {
     background: hsl(var(--accent-blue-muted));
     color: hsl(var(--text-primary));
+  }
+
+  html.theme-transitioning::view-transition-group(root) {
+    animation-duration: 720ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html.theme-transitioning::view-transition-old(root),
+  html.theme-transitioning::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html.theme-transitioning::view-transition-new(root) {
+    animation: theme-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html.theme-transitioning[data-theme-target="dark"]::view-transition-new(root) {
+    box-shadow: inset 0 0 80px hsl(var(--primary) / 0.14);
+  }
+
+  html.theme-transition-fallback body {
+    transition:
+      background-color 280ms var(--ease-out),
+      color 280ms var(--ease-out);
   }
 }
 
@@ -196,6 +223,38 @@
     animation: page-fade var(--duration-normal) var(--ease-out);
   }
 
+  .page-transition {
+    animation: route-page-in 340ms var(--ease-out) both;
+  }
+
+  .page-transition > * > * {
+    animation: content-rise 420ms var(--ease-out) both;
+  }
+
+  .page-transition > * > *:nth-child(1) {
+    animation-delay: 20ms;
+  }
+
+  .page-transition > * > *:nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  .page-transition > * > *:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .page-transition > * > *:nth-child(4) {
+    animation-delay: 170ms;
+  }
+
+  .page-transition > * > *:nth-child(5) {
+    animation-delay: 220ms;
+  }
+
+  .page-transition > * > *:nth-child(n + 6) {
+    animation-delay: 260ms;
+  }
+
   .bg-grid-pattern {
     background-image:
       linear-gradient(hsl(var(--border-default) / 0.42) 1px, transparent 1px),
@@ -252,12 +311,50 @@
   }
 }
 
+@keyframes route-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes progress-shimmer {
   0% {
     transform: translateX(-100%);
   }
   100% {
     transform: translateX(100%);
+  }
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(
+      0 at var(--theme-transition-x, 100vw) var(--theme-transition-y, 0)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--theme-transition-radius, 150vmax) at var(--theme-transition-x, 100vw)
+        var(--theme-transition-y, 0)
+    );
   }
 }
 

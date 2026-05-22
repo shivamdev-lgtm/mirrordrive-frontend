@@ -38,7 +38,7 @@ const rows = [
 
 export const ProductConsolePreview = () => {
   return (
-    <section className="border-y border-border-subtle bg-surface-1">
+    <section id="features" className="border-y border-border-subtle bg-surface-1">
       <div className="container mx-auto px-4 py-16 sm:px-6">
         <div className="mb-8 grid gap-4 lg:grid-cols-[0.72fr_1.28fr] lg:items-end">
           <div>

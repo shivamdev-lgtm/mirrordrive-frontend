@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { BottomNav } from "@/components/BottomNav";
 import { Sidebar } from "@/components/Sidebar";
@@ -54,6 +54,7 @@ const AuthErrorState = ({ message }: { message: string }) => (
 );
 
 export const AppShell = () => {
+  const { pathname } = useLocation();
   const { error, isAuthenticated, isLoading, loginWithRedirect } = useAuth0();
   const callbackError = new URLSearchParams(window.location.search);
   const authErrorMessage =
@@ -83,7 +84,10 @@ export const AppShell = () => {
         <main className="flex min-h-svh flex-1 flex-col pb-24 lg:pb-0">
           <TopBar />
           <div className="flex-1 px-4 py-5 sm:px-6 lg:px-8">
-            <div className="mx-auto w-full max-w-[1400px] page-fade">
+            <div
+              key={pathname}
+              className="mx-auto w-full max-w-[1400px] page-transition"
+            >
               <Outlet />
             </div>
           </div>

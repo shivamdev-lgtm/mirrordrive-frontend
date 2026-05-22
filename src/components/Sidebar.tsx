@@ -17,11 +17,11 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { label: "Dashboard", route: "/dashboard", icon: LayoutDashboard },
   { label: "Mirrors", route: "/mirrors", icon: Download },
+  { label: "Settings", route: "/settings", icon: Settings },
 ];
 
 const futureItems = [
   { label: "Billing", icon: CreditCard },
-  { label: "Settings", icon: Settings },
 ];
 
 export const Sidebar = () => {
@@ -82,15 +82,19 @@ export const Sidebar = () => {
               to={item.route}
               title={collapsed ? item.label : undefined}
               className={cn(
-                "group flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-text-secondary transition-smooth",
+                "group relative flex h-10 items-center gap-3 overflow-hidden rounded-lg px-3 text-sm font-medium text-text-secondary transition-smooth hover:translate-x-0.5 active:scale-[0.99]",
                 active
-                  ? "bg-primary/15 text-primary shadow-[inset_3px_0_0_hsl(var(--primary))]"
+                  ? "bg-primary/15 text-primary shadow-[inset_3px_0_0_hsl(var(--primary)),0_10px_24px_hsl(var(--primary)/0.08)]"
                   : "hover:bg-surface-2 hover:text-foreground",
                 collapsed && "justify-center px-0"
               )}
             >
-              <item.icon className="h-4 w-4" />
-              {!collapsed && <span>{item.label}</span>}
+              <item.icon className="h-4 w-4 transition-smooth group-hover:scale-110" />
+              {!collapsed && (
+                <span className="transition-smooth group-hover:translate-x-0.5">
+                  {item.label}
+                </span>
+              )}
             </Link>
           );
         })}

@@ -49,7 +49,7 @@ const CapabilityValue = ({ enabled }: { enabled: boolean }) => {
 
 export const CapabilityMatrix = () => {
   return (
-    <section id="features" className="container mx-auto px-4 py-16 sm:px-6">
+    <section id="capabilities" className="container mx-auto px-4 py-16 sm:px-6">
       <div className="mb-8 grid gap-4 lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
         <div>
           <p className="mb-3 text-sm font-semibold text-primary">
