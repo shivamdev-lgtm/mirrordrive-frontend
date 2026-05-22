@@ -10,6 +10,7 @@ import { MirrorDetails } from "./pages/MirrorDetails";
 import { Dashboard } from "./pages/Dashboard";
 import { RefundPolicy } from "./pages/RefundPolicy";
 import { Mirrors } from "./pages/Mirrors";
+import { AppShell } from "./components/AppShell";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -28,9 +29,11 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/mirrors/" element={<Mirrors />} />
-            <Route path="/mirrors/:id" element={<MirrorDetails />} />
+            <Route element={<AppShell />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/mirrors/" element={<Mirrors />} />
+              <Route path="/mirrors/:id" element={<MirrorDetails />} />
+            </Route>
             <Route path="/refund-policy" element={<RefundPolicy />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

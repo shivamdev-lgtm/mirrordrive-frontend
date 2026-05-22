@@ -14,31 +14,35 @@ import { Checkbox } from "./ui/checkbox";
 import { Label } from "./ui/label";
 import { FileNode } from "@/models/FileNode";
 import { humanFileSize } from "@/lib/utils";
-import { ControllerRenderProps, FieldValues } from "react-hook-form";
+
+export type SelectableFileField = {
+  value?: number[];
+  onChange: (value: number[]) => void;
+};
 
 export function FileTree({
   node,
   field,
 }: {
   node: FileNode;
-  field?: ControllerRenderProps<FieldValues, "selectedFiles">;
+  field?: SelectableFileField;
 }) {
   const [expanded, setExpanded] = useState(false);
 
   if (node.children) {
     // folder
     return (
-      <div className="ml-4">
+      <div className="ml-2 space-y-1">
         <div
-          className="flex items-center gap-2 cursor-pointer select-none"
+          className="flex cursor-pointer select-none items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-text-secondary transition-smooth hover:bg-surface-3 hover:text-foreground"
           onClick={() => setExpanded(!expanded)}
         >
           {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           <Folder size={16} />
-          <span className="text-sm">{node.name}</span>
+          <span className="truncate">{node.name}</span>
         </div>
         {expanded && (
-          <div className="ml-4">
+          <div className="ml-4 border-l border-border-subtle pl-2">
             {Object.values(node.children).map((child) => (
               <FileTree
                 key={child.name + child.fullPath}
@@ -54,7 +58,7 @@ export function FileTree({
 
   // file
   return (
-    <div className="flex items-center gap-2 ml-8">
+    <div className="ml-6 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-text-secondary transition-smooth hover:bg-surface-3 hover:text-foreground">
       {!!field && (
         <Checkbox
           id={node.fullPath}
@@ -72,10 +76,13 @@ export function FileTree({
       )}
       <Label
         htmlFor={node.fullPath}
-        className="flex items-center gap-2 text-sm cursor-pointer"
+        className="flex min-w-0 cursor-pointer items-center gap-2"
       >
         <CustomFileIcon node={node} />
-        {node.name} ({humanFileSize(node?.length)})
+        <span className="truncate">{node.name}</span>
+        <span className="shrink-0 font-mono text-xs text-text-tertiary">
+          {humanFileSize(node?.length)}
+        </span>
       </Label>
     </div>
   );

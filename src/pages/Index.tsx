@@ -1,3 +1,21 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
+import { RazorpayOrderOptions, useRazorpay } from "react-razorpay";
+import {
+  ArrowRight,
+  CheckCircle,
+  Cloud,
+  DatabaseZap,
+  Download,
+  FileArchive,
+  FolderTree,
+  Gauge,
+  ShieldCheck,
+} from "lucide-react";
+import { HomeHeader } from "@/components/HomeHeader";
+import { Footer } from "@/components/Footer";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -6,91 +24,67 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  Crown,
-  Download,
-  Share2,
-  Shield,
-  Zap,
-  Globe,
-  ArrowRight,
-  CheckCircle,
-} from "lucide-react";
-import heroBackground from "../assets/hero-bg.jpg";
-import { HomeHeader } from "@/components/HomeHeader";
-import { useAuth0 } from "@auth0/auth0-react";
-import { useNavigate } from "react-router-dom";
-import { Footer } from "@/components/Footer";
+import { CircularSpinner } from "@/components/ui/circular-progress";
+import { useToast } from "@/hooks/use-toast";
+import { useCreateSubscription } from "@/api/useCreateSubscription";
 import { useGetPlans } from "@/api/useGetPlans";
 import { Plan } from "@/models/Plan";
-import { useCreateSubscription } from "@/api/useCreateSubscription";
-import { RazorpayOrderOptions, useRazorpay } from "react-razorpay";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { CircularSpinner } from "@/components/ui/circular-progress";
 
-const features: {
-  icon: typeof Download;
-  title: string;
-  description: string;
-}[] = [
+const features = [
   {
     icon: Download,
-    title: "Universal Downloads",
-    description:
-      "Mirror files, torrents, and any yt-dlp supported websites with ease",
+    title: "Universal intake",
+    description: "Direct URLs, magnet links, torrent files, and media URLs land in one queue.",
   },
   {
-    icon: Zap,
-    title: "Lightning Fast",
-    description:
-      "High-speed servers ensure your downloads complete in record time",
+    icon: Cloud,
+    title: "Drive delivery",
+    description: "Completed mirrors are uploaded to Google Drive with share-ready links.",
   },
   {
-    icon: Shield,
-    title: "Bypass Restrictions",
-    description:
-      "Access geo-blocked content without VPNs through our global mirror network",
+    icon: FileArchive,
+    title: "Archive controls",
+    description: "Keep files as-is, extract supported archives, or compress folders into ZIPs.",
   },
   {
-    icon: Share2,
-    title: "Archive and Extract",
-    description:
-      "Archive multiple files and extract archives automatically after download",
+    icon: FolderTree,
+    title: "Selective torrents",
+    description: "Choose specific torrent files before starting the mirror job.",
   },
   {
-    icon: Globe,
-    title: "Google Drive Integration",
-    description:
-      "Seamlessly upload to Google Drive for lightening fast downloads",
+    icon: Gauge,
+    title: "Live progress",
+    description: "Track status, speed, size, and ETA while the backend workers run.",
   },
   {
-    icon: CheckCircle,
-    title: "Selective Downloads",
-    description:
-      "Choose specific files from torrents and configure extraction options",
+    icon: ShieldCheck,
+    title: "Private workspace",
+    description: "Auth0-backed accounts keep each user’s mirrors scoped to their dashboard.",
   },
+];
+
+const workflow = [
+  "Submit a URL or torrent",
+  "Workers mirror and process it",
+  "Open the Drive link",
 ];
 
 export const Index = () => {
   const { data: plansData, isLoading: isPlansLoading } = useGetPlans();
-
   const { loginWithRedirect, isAuthenticated, loginWithPopup, user } =
     useAuth0();
   const { mutateAsync, isPending: isRequestingPaymentLink } =
     useCreateSubscription();
-  const navigate = useNavigate();
   const { Razorpay, error: errorLoadingRazorpay } = useRazorpay();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
 
   const onClickGetStarted = async (plan: Plan) => {
     if (errorLoadingRazorpay) {
       toast({
-        title: "Payment Error",
-        description:
-          "Something went wrong. Please try refreshing the page or come back later.",
+        title: "Payment error",
+        description: "Payment checkout could not be loaded. Please try again later.",
         variant: "destructive",
       });
       return;
@@ -109,7 +103,6 @@ export const Index = () => {
       }
 
       const res = await mutateAsync(plan.id);
-
       const rzp = new Razorpay({
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         subscription_id: res.payment_request_id,
@@ -119,18 +112,18 @@ export const Index = () => {
         },
         name: "MirrorDrive",
         modal: {
-          ondismiss: function () {
+          ondismiss: () => {
             toast({
-              title: "Payment Cancelled",
-              description: "You can try subscribing again anytime.",
+              title: "Payment cancelled",
+              description: "The subscription checkout was closed.",
               variant: "destructive",
             });
           },
         },
-        handler: function () {
+        handler: () => {
           toast({
-            title: "Subscription Successful",
-            description: "Welcome to Mirror Vault Premium!",
+            title: "Subscription active",
+            description: "Your MirrorDrive workspace is ready.",
           });
           navigate("/dashboard");
         },
@@ -138,9 +131,8 @@ export const Index = () => {
       rzp.open();
     } catch {
       toast({
-        title: "Error",
-        description:
-          "Something went wrong. Please try refreshing the page or come back later.",
+        title: "Something went wrong",
+        description: "Please refresh the page or try again later.",
         variant: "destructive",
       });
     } finally {
@@ -149,150 +141,181 @@ export const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <HomeHeader />
 
-      {/* Hero Background */}
-      <div
-        className="fixed inset-0 opacity-30 bg-cover bg-center bg-repeat"
-        style={{ backgroundImage: `url(${heroBackground})` }}
-      />
+      <main>
+        <section className="relative overflow-hidden border-b border-border-subtle bg-surface-0">
+          <div className="absolute inset-x-0 top-0 h-px bg-primary/50" />
+          <div className="container mx-auto grid min-h-[calc(100svh-4rem)] items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+            <div className="max-w-3xl space-y-8">
+              <Badge className="bg-primary/15 text-primary">
+                Premium cloud mirroring
+              </Badge>
+              <div className="space-y-5">
+                <h1 className="text-balance text-5xl font-bold leading-tight sm:text-6xl lg:text-7xl">
+                  MirrorDrive
+                </h1>
+                <p className="max-w-2xl text-lg leading-8 text-text-secondary sm:text-xl">
+                  Move files, torrents, and media links into Google Drive with a
+                  focused dashboard built for live progress and clean handoff.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    if (isAuthenticated) {
+                      navigate("/dashboard");
+                      return;
+                    }
+                    loginWithRedirect();
+                  }}
+                >
+                  Start mirroring
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button asChild size="lg" variant="secondary">
+                  <a href="#pricing">View plans</a>
+                </Button>
+              </div>
+              <div className="grid max-w-2xl grid-cols-3 gap-3">
+                {[
+                  ["3", "input types"],
+                  ["Live", "SSE updates"],
+                  ["Drive", "final delivery"],
+                ].map(([value, label]) => (
+                  <div key={label} className="rounded-xl border border-border-subtle bg-surface-1 p-4">
+                    <div className="text-xl font-semibold tabular">{value}</div>
+                    <div className="text-xs text-text-secondary">{label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-      {/* Content */}
-      <div className="relative z-10">
-        {/* Hero Section */}
-        <section className="container mx-auto px-6 py-20 text-center">
-          <div className="max-w-4xl mx-auto space-y-8">
-            <Badge variant="secondary" className="text-sm px-4 py-2">
-              <Crown className="w-4 h-4 mr-2" />
-              Premium Cloud Mirroring Service
-            </Badge>
-
-            <h1 className="text-5xl lg:text-7xl font-bold bg-clip-text leading-tight">
-              Mirror. Download. Share.
-            </h1>
-
-            <p className="text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              The fastest way to mirror files, torrents, and media from anywhere
-              on the internet directly to your Google Drive.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button
-                size="lg"
-                variant="premium"
-                className="text-lg px-8 py-6"
-                onClick={() => {
-                  if (isAuthenticated) {
-                    navigate("/dashboard");
-                    return;
-                  }
-
-                  loginWithRedirect();
-                }}
-              >
-                Start Mirroring Now
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+            <div className="rounded-2xl border border-border-subtle bg-surface-1 p-4 shadow-soft">
+              <div className="rounded-xl border border-border-subtle bg-surface-2 p-5">
+                <div className="mb-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      Worker queue
+                    </p>
+                    <p className="text-sm text-text-secondary">
+                      Live mirror pipeline
+                    </p>
+                  </div>
+                  <DatabaseZap className="h-5 w-5 text-primary" />
+                </div>
+                <div className="space-y-3">
+                  {workflow.map((item, index) => (
+                    <div
+                      key={item}
+                      className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-1 p-4"
+                    >
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
+                        {index + 1}
+                      </span>
+                      <span className="text-sm font-medium">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Features Section */}
-        <section className="container mx-auto px-6 py-20" id="features">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold mb-4">Powerful Features</h2>
-            <p className="text-xl text-muted-foreground">
-              Everything you need for seamless file mirroring
+        <section id="features" className="container mx-auto px-4 py-16 sm:px-6">
+          <div className="mb-8 max-w-2xl">
+            <h2 className="text-3xl font-semibold">Built for repeated work</h2>
+            <p className="mt-3 text-text-secondary">
+              Dense controls, durable status, and enough polish to make long
+              running transfers feel predictable.
             </p>
           </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <Card
-                key={index}
-                className="glass border-glass-border hover:elevation transition-smooth"
-              >
-                <CardHeader>
-                  <feature.icon className="w-12 h-12 text-primary mb-4" />
-                  <CardTitle className="text-xl">{feature.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base leading-relaxed">
-                    {feature.description}
-                  </CardDescription>
-                </CardContent>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {features.map((feature) => (
+              <Card key={feature.title} className="p-5 hover:border-border-default hover:bg-surface-3">
+                <feature.icon className="mb-5 h-6 w-6 text-primary" />
+                <h3 className="text-lg font-semibold">{feature.title}</h3>
+                <p className="mt-2 text-sm text-text-secondary">
+                  {feature.description}
+                </p>
               </Card>
             ))}
           </div>
         </section>
 
-        {/* Pricing Section */}
-        <section className="container mx-auto px-6 py-16" id="pricing">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold mb-4">Choose Your Plan</h2>
-            <p className="text-xl text-muted-foreground">
-              Flexible pricing for every need
+        <section id="workflow" className="border-y border-border-subtle bg-surface-1">
+          <div className="container mx-auto px-4 py-16 sm:px-6">
+            <div className="grid gap-4 lg:grid-cols-3">
+              {workflow.map((item, index) => (
+                <div key={item} className="rounded-xl border border-border-subtle bg-surface-2 p-5">
+                  <p className="font-mono text-sm text-primary">0{index + 1}</p>
+                  <h3 className="mt-3 text-xl font-semibold">{item}</h3>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing" className="container mx-auto px-4 py-16 sm:px-6">
+          <div className="mb-8 max-w-2xl">
+            <h2 className="text-3xl font-semibold">Plans</h2>
+            <p className="mt-3 text-text-secondary">
+              Pick the bandwidth tier that matches your transfer volume.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {isPlansLoading && (
-              <>
-                <Card className="glass border-glass-border animate-pulse h-64" />
-                <Card className="glass border-glass-border animate-pulse h-64" />
-                <Card className="glass border-glass-border animate-pulse h-64" />
-              </>
-            )}
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {isPlansLoading &&
+              [0, 1, 2].map((item) => (
+                <Card key={item} className="h-72 animate-pulse bg-surface-2" />
+              ))}
+
             {!isPlansLoading &&
-              plansData?.data.plans.map((plan, index) => (
+              plansData?.data.plans.map((plan) => (
                 <Card
-                  key={index}
-                  className={`glass border-glass-border relative flex flex-col ${
-                    plan.is_popular ? "ring-2 ring-primary glow" : ""
+                  key={plan.id}
+                  className={`relative flex min-h-72 flex-col p-0 ${
+                    plan.is_popular ? "border-primary/60" : ""
                   }`}
                 >
                   {plan.is_popular && (
-                    <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 gradient-primary">
-                      Most Popular
+                    <Badge className="absolute right-4 top-4 bg-primary/15 text-primary">
+                      Popular
                     </Badge>
                   )}
-                  <CardHeader className="text-center">
-                    <CardTitle className="text-2xl">{plan.label}</CardTitle>
-                    <div className="text-4xl font-bold gradient-primary bg-clip-text">
+                  <CardHeader>
+                    <CardTitle>{plan.label}</CardTitle>
+                    <CardDescription>
+                      {plan.bandwidth_limit}GB monthly bandwidth
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex flex-1 flex-col gap-5">
+                    <div className="text-4xl font-semibold tabular">
                       ₹{plan.price / 100}
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-sm font-normal text-text-secondary">
                         /month
                       </span>
                     </div>
-                    <CardDescription className="text-lg font-semibold text-primary">
-                      {plan.bandwidth_limit}GB/month bandwidth
-                    </CardDescription>
-                  </CardHeader>
-
-                  {/* Make CardContent grow and push button down */}
-                  <CardContent className="flex flex-col gap-4 flex-1">
-                    {plan.features.map((feature, featureIndex) => (
-                      <div key={featureIndex} className="flex items-center">
-                        <CheckCircle className="w-5 h-5 text-primary mr-3" />
-                        <span>{feature}</span>
-                      </div>
-                    ))}
-
-                    {/* mt-auto pushes this button to bottom */}
+                    <div className="space-y-3">
+                      {plan.features.map((feature) => (
+                        <div key={feature} className="flex items-start gap-2 text-sm text-text-secondary">
+                          <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                          <span>{feature}</span>
+                        </div>
+                      ))}
+                    </div>
                     <Button
-                      variant={plan.is_popular ? "premium" : "outline"}
-                      className="w-full mt-auto"
-                      size="lg"
-                      disabled={
-                        isRequestingPaymentLink || loadingPlan === plan.id
-                      }
+                      className="mt-auto w-full"
+                      variant={plan.is_popular ? "default" : "secondary"}
+                      disabled={isRequestingPaymentLink || loadingPlan === plan.id}
                       onClick={() => onClickGetStarted(plan)}
                     >
                       {isRequestingPaymentLink && loadingPlan === plan.id ? (
                         <CircularSpinner size={16} strokeWidth={2} />
                       ) : (
-                        "Get Started"
+                        "Get started"
                       )}
                     </Button>
                   </CardContent>
@@ -300,31 +323,8 @@ export const Index = () => {
               ))}
           </div>
         </section>
+      </main>
 
-        {/* CTA Section */}
-        <section className="container mx-auto px-4 sm:px-6 py-4 sm:py-20">
-          <Card className="glass border-glass-border text-center p-6 sm:p-12">
-            <div className="max-w-2xl mx-auto space-y-6">
-              <h2 className="text-2xl sm:text-4xl font-bold bg-clip-text">
-                Ready to Start Mirroring?
-              </h2>
-              <p className="text-base sm:text-xl text-muted-foreground">
-                Join thousands of users who trust Mirror Vault for their file
-                mirroring needs.
-              </p>
-              <Button
-                size="lg"
-                variant="premium"
-                className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6"
-                onClick={() => loginWithRedirect()}
-              >
-                Create Free Account
-                <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
-              </Button>
-            </div>
-          </Card>
-        </section>
-      </div>
       <Footer />
     </div>
   );

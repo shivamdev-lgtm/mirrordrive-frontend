@@ -2,127 +2,187 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Mirror Vault Drive - Premium Cloud Mirroring Service Design System */
-
 @layer base {
   :root {
-    /* Dark theme optimized for premium cloud services */
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", "Fira Code",
+      monospace;
 
-    /* Glassmorphism cards with subtle transparency */
-    --card: 240 10% 7%;
-    --card-foreground: 0 0% 95%;
+    --surface-0: 220 14% 4%;
+    --surface-1: 220 13% 7%;
+    --surface-2: 220 12% 10%;
+    --surface-3: 220 11% 14%;
+    --surface-4: 220 10% 18%;
 
-    --popover: 240 10% 7%;
-    --popover-foreground: 0 0% 95%;
+    --border-subtle: 220 12% 16%;
+    --border-default: 220 12% 20%;
+    --border-strong: 220 10% 28%;
 
-    /* Purple-blue gradient primary system */
-    --primary: 258 90% 66%;
+    --text-primary: 220 10% 96%;
+    --text-secondary: 220 8% 64%;
+    --text-tertiary: 220 6% 44%;
+
+    --accent-blue: 217 92% 56%;
+    --accent-blue-hover: 217 92% 62%;
+    --accent-blue-muted: 217 50% 16%;
+    --accent-blue-text: 217 92% 72%;
+
+    --success: 152 60% 42%;
+    --success-muted: 152 40% 12%;
+    --warning: 38 92% 50%;
+    --warning-muted: 38 50% 12%;
+    --error: 0 72% 56%;
+    --error-muted: 0 40% 12%;
+    --info: 200 80% 52%;
+    --info-muted: 200 40% 12%;
+
+    --background: var(--surface-0);
+    --foreground: var(--text-primary);
+    --card: var(--surface-2);
+    --card-foreground: var(--text-primary);
+    --popover: var(--surface-3);
+    --popover-foreground: var(--text-primary);
+    --primary: var(--accent-blue);
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 280 100% 70%;
-
-    /* Muted glass surfaces */
-    --secondary: 240 10% 12%;
-    --secondary-foreground: 0 0% 90%;
-
-    --muted: 240 10% 10%;
-    --muted-foreground: 240 5% 64%;
-
-    --accent: 258 90% 66%;
+    --primary-glow: var(--accent-blue-hover);
+    --secondary: var(--surface-3);
+    --secondary-foreground: var(--text-primary);
+    --muted: var(--surface-2);
+    --muted-foreground: var(--text-secondary);
+    --accent: var(--accent-blue);
     --accent-foreground: 0 0% 100%;
+    --destructive: var(--error);
+    --destructive-foreground: 0 0% 100%;
+    --border: var(--border-default);
+    --input: var(--border-default);
+    --ring: var(--accent-blue);
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    /* Glass borders and inputs */
-    --border: 240 10% 15%;
-    --input: 240 10% 12%;
-    --ring: 258 90% 66%;
-
+    --glass: var(--surface-2);
+    --glass-border: var(--border-subtle);
     --radius: 0.75rem;
 
-    /* Custom design tokens for mirror vault */
-    --glass: 240 10% 12% / 0.6;
-    --glass-border: 240 20% 20% / 0.3;
-    --success: 142 76% 36%;
-    --warning: 38 92% 50%;
-    --info: 217 91% 60%;
-
-    /* Gradients for premium feel */
-    --gradient-primary: linear-gradient(
-      135deg,
-      hsl(var(--primary)) 0%,
-      hsl(var(--primary-glow)) 100%
-    );
-    --gradient-glass: linear-gradient(
-      135deg,
-      hsl(var(--glass)) 0%,
-      hsl(240 15% 8% / 0.4) 100%
-    );
-    --gradient-accent: linear-gradient(
-      90deg,
-      hsl(var(--accent)) 0%,
-      hsl(280 100% 70%) 50%,
-      hsl(220 100% 70%) 100%
-    );
-
-    /* Shadows for depth */
-    --shadow-glow: 0 0 40px hsl(var(--primary) / 0.3);
-    --shadow-glass: 0 8px 32px hsl(240 10% 3% / 0.4);
-    --shadow-elevation: 0 20px 40px hsl(240 10% 3% / 0.6);
-
-    /* Animations */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --duration-instant: 100ms;
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 400ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
+  html {
+    background: hsl(var(--background));
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    letter-spacing: 0;
+  }
+
+  ::selection {
+    background: hsl(var(--accent-blue-muted));
+    color: hsl(var(--text-primary));
   }
 }
 
 @layer utilities {
+  .surface-panel {
+    @apply border border-border-subtle bg-surface-2 text-foreground;
+  }
+
+  .surface-elevated {
+    @apply border border-border-default bg-surface-3 text-foreground shadow-soft;
+  }
+
   .glass {
-    @apply bg-card/60 backdrop-blur-xl border border-white/10;
+    @apply border border-border-subtle bg-surface-2 text-foreground shadow-none backdrop-blur-0;
   }
 
   .glass-hover {
-    @apply hover:bg-card/80 hover:border-white/20;
+    @apply transition-colors duration-150 hover:border-border-default hover:bg-surface-3;
+  }
+
+  .glass-subtle {
+    @apply border border-border-subtle bg-surface-1;
   }
 
   .gradient-primary {
-    background: var(--gradient-primary);
-  }
-
-  .gradient-glass {
-    background: var(--gradient-glass);
+    background: hsl(var(--accent-blue));
   }
 
   .gradient-accent {
-    background: var(--gradient-accent);
+    background: linear-gradient(
+      90deg,
+      hsl(var(--text-primary)),
+      hsl(var(--accent-blue-text))
+    );
   }
 
   .glow {
-    box-shadow: var(--shadow-glow);
+    box-shadow: 0 10px 28px hsl(var(--accent-blue) / 0.18);
   }
 
   .elevation {
-    box-shadow: var(--shadow-elevation);
+    box-shadow: 0 18px 42px hsl(220 14% 2% / 0.34);
   }
 
   .transition-smooth {
-    transition: var(--transition-smooth);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-instant) var(--ease-in-out);
   }
 
-  .transition-bounce {
-    transition: var(--transition-bounce);
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-fade {
+    animation: page-fade var(--duration-normal) var(--ease-out);
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progress-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
   }
 }
 
@@ -141,4 +201,15 @@
 
 .color-primary {
   color: hsl(var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
 }

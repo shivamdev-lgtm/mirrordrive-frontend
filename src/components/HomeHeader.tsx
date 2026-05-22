@@ -1,168 +1,120 @@
-import { Button } from "@/components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
+import { LogIn, Menu, UserPlus } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { LogIn, UserPlus, LogOut, Menu } from "lucide-react";
-import { CircularSpinner } from "./ui/circular-progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Logo } from "./Logo";
+import { Logo } from "@/components/Logo";
 
 export const HomeHeader = () => {
   const { loginWithRedirect, isAuthenticated, isLoading, user, logout } =
     useAuth0();
+  const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-50 glass backdrop-blur-xl border-b border-glass-border">
-      <div className="container mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Logo />
+    <header className="sticky top-0 z-50 border-b border-border-subtle bg-surface-0/90 backdrop-blur">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
+        <Logo />
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <a
-              href="#features"
-              className="text-foreground hover:text-primary transition-smooth"
-            >
-              Features
-            </a>
-            <a
-              href="#pricing"
-              className="text-foreground hover:text-primary transition-smooth"
-            >
-              Pricing
-            </a>
-            <a
-              href="mailto:support@mirrordrive.xyz"
-              className="text-foreground hover:text-primary transition-smooth"
-            >
-              Support
-            </a>
-          </nav>
+        <nav className="hidden items-center gap-7 text-sm font-medium text-text-secondary md:flex">
+          <a href="#features" className="transition-smooth hover:text-foreground">
+            Features
+          </a>
+          <a href="#workflow" className="transition-smooth hover:text-foreground">
+            Workflow
+          </a>
+          <a href="#pricing" className="transition-smooth hover:text-foreground">
+            Pricing
+          </a>
+          <a
+            href="mailto:support@mirrordrive.xyz"
+            className="transition-smooth hover:text-foreground"
+          >
+            Support
+          </a>
+        </nav>
 
-          {/* Desktop Auth Buttons */}
-          <div className="hidden md:flex items-center space-x-3">
-            {isLoading && <CircularSpinner size={32} strokeWidth={6} />}
-            {!isLoading && !isAuthenticated && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => loginWithRedirect()}
-                >
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Login
-                </Button>
-                <Button
-                  variant="premium"
-                  size="sm"
-                  onClick={() => loginWithRedirect()}
-                >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  Register
-                </Button>
-              </>
-            )}
-
-            {!isLoading && isAuthenticated && (
+        <div className="hidden items-center gap-2 md:flex">
+          {isAuthenticated ? (
+            <>
+              <Button variant="secondary" size="sm" onClick={() => navigate("/dashboard")}>
+                Dashboard
+              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="relative h-8 w-8 rounded-full glass-hover"
-                  >
+                  <Button variant="ghost" size="icon" aria-label="Open profile menu">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={user?.picture} />
-                      <AvatarFallback className="gradient-primary text-white font-medium">
-                        {user?.name?.[0] ?? "G"}
-                        {user?.family_name?.[0] ?? "U"}
+                      <AvatarFallback className="bg-surface-3 text-xs">
+                        {(user?.name ?? "U").slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="glass border-white/10"
-                  align="end"
-                >
+                <DropdownMenuContent align="end" className="border-border-subtle bg-surface-3">
                   <DropdownMenuItem
-                    className="hover:bg-destructive/20 text-destructive flex items-center p-4"
                     onClick={() =>
                       logout({
-                        logoutParams: {
-                          returnTo: window.location.origin,
-                        },
+                        logoutParams: { returnTo: window.location.origin },
                       })
                     }
                   >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Sign out</span>
+                    Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
-          </div>
-
-          {/* Mobile Menu */}
-          <div className="md:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-6 w-6" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="glass border-white/10"
-                align="end"
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isLoading}
+                onClick={() => loginWithRedirect()}
               >
-                {/* Nav Links */}
-                <DropdownMenuItem asChild>
-                  <a href="#features">Features</a>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <a href="#pricing">Pricing</a>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <a href="mailto:support@mirrordrive.xyz">Support</a>
-                </DropdownMenuItem>
-                <div className="border-t border-white/10 my-2" />
+                <LogIn className="h-4 w-4" />
+                Login
+              </Button>
+              <Button size="sm" disabled={isLoading} onClick={() => loginWithRedirect()}>
+                <UserPlus className="h-4 w-4" />
+                Register
+              </Button>
+            </>
+          )}
+        </div>
 
-                {/* Auth */}
-                {isLoading && (
-                  <div className="flex justify-center py-2">
-                    <CircularSpinner size={24} strokeWidth={4} />
-                  </div>
-                )}
-                {!isLoading && !isAuthenticated && (
-                  <>
-                    <DropdownMenuItem
-                      className="flex items-center"
-                      onClick={() => loginWithRedirect()}
-                    >
-                      <LogIn className="mr-2 h-4 w-4" /> Login
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="flex items-center"
-                      onClick={() => loginWithRedirect()}
-                    >
-                      <UserPlus className="mr-2 h-4 w-4" /> Register
-                    </DropdownMenuItem>
-                  </>
-                )}
-                {!isLoading && isAuthenticated && (
-                  <DropdownMenuItem
-                    className="flex items-center text-destructive"
-                    onClick={() => logout()}
-                  >
-                    <LogOut className="mr-2 h-4 w-4" /> Sign out
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+        <div className="md:hidden">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="border-border-subtle bg-surface-3">
+              <DropdownMenuItem asChild>
+                <a href="#features">Features</a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href="#workflow">Workflow</a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href="#pricing">Pricing</a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href="mailto:support@mirrordrive.xyz">Support</a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to={isAuthenticated ? "/dashboard" : "/"} onClick={() => !isAuthenticated && loginWithRedirect()}>
+                  {isAuthenticated ? "Dashboard" : "Login"}
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
