@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const getPageTitle = (pathname: string) => {
   if (pathname.startsWith("/mirrors/")) return "Mirror details";
@@ -40,12 +41,15 @@ export const TopBar = () => {
           </div>
         </div>
 
-        <Button asChild size="sm">
-          <Link to="/dashboard#create-mirror">
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">New Mirror</span>
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button asChild size="sm">
+            <Link to="/dashboard#create-mirror">
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">New Mirror</span>
+            </Link>
+          </Button>
+        </div>
       </div>
     </header>
   );

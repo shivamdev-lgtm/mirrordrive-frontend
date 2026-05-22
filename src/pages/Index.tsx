@@ -6,15 +6,18 @@ import {
   ArrowRight,
   CheckCircle,
   Cloud,
-  DatabaseZap,
-  Download,
-  FileArchive,
-  FolderTree,
-  Gauge,
+  LockKeyhole,
+  RadioTower,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { HomeHeader } from "@/components/HomeHeader";
 import { Footer } from "@/components/Footer";
+import { HeroConsolePreview } from "@/components/landing/HeroConsolePreview";
+import { ProductConsolePreview } from "@/components/landing/ProductConsolePreview";
+import { WorkflowPipeline } from "@/components/landing/WorkflowPipeline";
+import { CapabilityMatrix } from "@/components/landing/CapabilityMatrix";
+import { UseCaseGrid } from "@/components/landing/UseCaseGrid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,43 +33,29 @@ import { useCreateSubscription } from "@/api/useCreateSubscription";
 import { useGetPlans } from "@/api/useGetPlans";
 import { Plan } from "@/models/Plan";
 
-const features = [
+const heroBadges = [
+  "URL, torrent, and media intake",
+  "Live worker progress",
+  "Google Drive delivery",
+  "Archive controls",
+];
+
+const workspaceSignals = [
   {
-    icon: Download,
-    title: "Universal intake",
-    description: "Direct URLs, magnet links, torrent files, and media URLs land in one queue.",
-  },
-  {
-    icon: Cloud,
-    title: "Drive delivery",
-    description: "Completed mirrors are uploaded to Google Drive with share-ready links.",
-  },
-  {
-    icon: FileArchive,
-    title: "Archive controls",
-    description: "Keep files as-is, extract supported archives, or compress folders into ZIPs.",
-  },
-  {
-    icon: FolderTree,
-    title: "Selective torrents",
-    description: "Choose specific torrent files before starting the mirror job.",
-  },
-  {
-    icon: Gauge,
-    title: "Live progress",
-    description: "Track status, speed, size, and ETA while the backend workers run.",
+    icon: LockKeyhole,
+    title: "Authenticated access",
+    description: "Auth0 protects each workspace session before mirror history loads.",
   },
   {
     icon: ShieldCheck,
-    title: "Private workspace",
-    description: "Auth0-backed accounts keep each user’s mirrors scoped to their dashboard.",
+    title: "User-scoped records",
+    description: "Mirror history, active jobs, and final links stay tied to the local user record.",
   },
-];
-
-const workflow = [
-  "Submit a URL or torrent",
-  "Workers mirror and process it",
-  "Open the Drive link",
+  {
+    icon: Cloud,
+    title: "Drive handoff",
+    description: "Completed jobs surface their destination links from the mirror detail view.",
+  },
 ];
 
 export const Index = () => {
@@ -84,7 +73,8 @@ export const Index = () => {
     if (errorLoadingRazorpay) {
       toast({
         title: "Payment error",
-        description: "Payment checkout could not be loaded. Please try again later.",
+        description:
+          "Payment checkout could not be loaded. Please try again later.",
         variant: "destructive",
       });
       return;
@@ -140,146 +130,141 @@ export const Index = () => {
     }
   };
 
+  const startPrimaryFlow = () => {
+    if (isAuthenticated) {
+      navigate("/dashboard");
+      return;
+    }
+
+    loginWithRedirect();
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <HomeHeader />
 
       <main>
         <section className="relative overflow-hidden border-b border-border-subtle bg-surface-0">
-          <div className="absolute inset-x-0 top-0 h-px bg-primary/50" />
-          <div className="container mx-auto grid min-h-[calc(100svh-4rem)] items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
-            <div className="max-w-3xl space-y-8">
-              <Badge className="bg-primary/15 text-primary">
-                Premium cloud mirroring
+          <div className="absolute inset-0 hero-radial-glow" />
+          <div className="absolute inset-0 bg-grid-pattern opacity-30 masked-fade" />
+          <div className="container relative mx-auto px-4 pb-16 pt-14 sm:px-6 lg:pb-20 lg:pt-16">
+            <div className="mx-auto max-w-5xl text-center">
+              <Badge className="mb-6 bg-primary/15 text-primary">
+                Enterprise-grade cloud mirroring
               </Badge>
-              <div className="space-y-5">
-                <h1 className="text-balance text-5xl font-bold leading-tight sm:text-6xl lg:text-7xl">
-                  MirrorDrive
-                </h1>
-                <p className="max-w-2xl text-lg leading-8 text-text-secondary sm:text-xl">
-                  Move files, torrents, and media links into Google Drive with a
-                  focused dashboard built for live progress and clean handoff.
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button
-                  size="lg"
-                  onClick={() => {
-                    if (isAuthenticated) {
-                      navigate("/dashboard");
-                      return;
-                    }
-                    loginWithRedirect();
-                  }}
-                >
+              <h1 className="mx-auto max-w-4xl text-balance text-5xl font-bold leading-tight sm:text-6xl lg:text-7xl">
+                MirrorDrive
+              </h1>
+              <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-text-secondary sm:text-xl">
+                Move remote files, torrents, and media links into Google Drive
+                through a workspace that looks and behaves like a real transfer
+                operations console.
+              </p>
+
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <Button size="lg" onClick={startPrimaryFlow}>
                   Start mirroring
                   <ArrowRight className="h-4 w-4" />
                 </Button>
                 <Button asChild size="lg" variant="secondary">
-                  <a href="#pricing">View plans</a>
+                  <a href="#workflow">View workflow</a>
                 </Button>
               </div>
-              <div className="grid max-w-2xl grid-cols-3 gap-3">
-                {[
-                  ["3", "input types"],
-                  ["Live", "SSE updates"],
-                  ["Drive", "final delivery"],
-                ].map(([value, label]) => (
-                  <div key={label} className="rounded-xl border border-border-subtle bg-surface-1 p-4">
-                    <div className="text-xl font-semibold tabular">{value}</div>
-                    <div className="text-xs text-text-secondary">{label}</div>
-                  </div>
+
+              <div className="mx-auto mt-7 flex max-w-4xl flex-wrap justify-center gap-2">
+                {heroBadges.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-border-subtle bg-surface-2/75 px-3 py-1.5 text-xs font-medium text-text-secondary shadow-soft"
+                  >
+                    {item}
+                  </span>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border-subtle bg-surface-1 p-4 shadow-soft">
-              <div className="rounded-xl border border-border-subtle bg-surface-2 p-5">
-                <div className="mb-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      Worker queue
-                    </p>
-                    <p className="text-sm text-text-secondary">
-                      Live mirror pipeline
+            <div className="mt-12">
+              <HeroConsolePreview />
+            </div>
+          </div>
+        </section>
+
+        <ProductConsolePreview />
+
+        <WorkflowPipeline />
+
+        <CapabilityMatrix />
+
+        <section className="relative overflow-hidden border-y border-border-subtle bg-surface-0">
+          <div className="absolute inset-0 bg-dot-pattern opacity-30" />
+          <div className="container relative mx-auto px-4 py-16 sm:px-6">
+            <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-center">
+              <div>
+                <p className="mb-3 text-sm font-semibold text-primary">
+                  Workspace controls
+                </p>
+                <h2 className="text-3xl font-semibold sm:text-4xl">
+                  Serious enough for private work, honest about what it does.
+                </h2>
+                <p className="mt-4 text-text-secondary">
+                  MirrorDrive should earn trust through clear account boundaries,
+                  durable history, and visible delivery state instead of vague
+                  security claims.
+                </p>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {workspaceSignals.map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-3xl border border-border-subtle bg-surface-2 p-5 shadow-soft"
+                  >
+                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="font-semibold">{item.title}</h3>
+                    <p className="mt-2 text-sm text-text-secondary">
+                      {item.description}
                     </p>
                   </div>
-                  <DatabaseZap className="h-5 w-5 text-primary" />
-                </div>
-                <div className="space-y-3">
-                  {workflow.map((item, index) => (
-                    <div
-                      key={item}
-                      className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-1 p-4"
-                    >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-                        {index + 1}
-                      </span>
-                      <span className="text-sm font-medium">{item}</span>
-                    </div>
-                  ))}
-                </div>
+                ))}
               </div>
             </div>
           </div>
         </section>
 
-        <section id="features" className="container mx-auto px-4 py-16 sm:px-6">
-          <div className="mb-8 max-w-2xl">
-            <h2 className="text-3xl font-semibold">Built for repeated work</h2>
-            <p className="mt-3 text-text-secondary">
-              Dense controls, durable status, and enough polish to make long
-              running transfers feel predictable.
-            </p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {features.map((feature) => (
-              <Card key={feature.title} className="p-5 hover:border-border-default hover:bg-surface-3">
-                <feature.icon className="mb-5 h-6 w-6 text-primary" />
-                <h3 className="text-lg font-semibold">{feature.title}</h3>
-                <p className="mt-2 text-sm text-text-secondary">
-                  {feature.description}
-                </p>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <section id="workflow" className="border-y border-border-subtle bg-surface-1">
-          <div className="container mx-auto px-4 py-16 sm:px-6">
-            <div className="grid gap-4 lg:grid-cols-3">
-              {workflow.map((item, index) => (
-                <div key={item} className="rounded-xl border border-border-subtle bg-surface-2 p-5">
-                  <p className="font-mono text-sm text-primary">0{index + 1}</p>
-                  <h3 className="mt-3 text-xl font-semibold">{item}</h3>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <UseCaseGrid />
 
         <section id="pricing" className="container mx-auto px-4 py-16 sm:px-6">
-          <div className="mb-8 max-w-2xl">
-            <h2 className="text-3xl font-semibold">Plans</h2>
-            <p className="mt-3 text-text-secondary">
-              Pick the bandwidth tier that matches your transfer volume.
+          <div className="mb-8 grid gap-4 lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
+            <div>
+              <p className="mb-3 text-sm font-semibold text-primary">Plans</p>
+              <h2 className="text-3xl font-semibold sm:text-4xl">
+                Start with available bandwidth, scale from the plan catalog.
+              </h2>
+            </div>
+            <p className="max-w-2xl text-text-secondary lg:ml-auto">
+              Pricing is rendered from the active plan catalog. If only a free
+              tier is available, higher-volume conversations stay routed through
+              support instead of showing invented prices.
             </p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {isPlansLoading &&
-              [0, 1, 2].map((item) => (
-                <Card key={item} className="h-72 animate-pulse bg-surface-2" />
+              [0, 1].map((item) => (
+                <Card key={item} className="h-80 animate-pulse bg-surface-2" />
               ))}
 
             {!isPlansLoading &&
               plansData?.data.plans.map((plan) => (
                 <Card
                   key={plan.id}
-                  className={`relative flex min-h-72 flex-col p-0 ${
+                  className={`relative flex min-h-80 flex-col overflow-hidden p-0 ${
                     plan.is_popular ? "border-primary/60" : ""
                   }`}
                 >
+                  <div className="absolute inset-x-0 top-0 h-1 bg-primary/80" />
                   {plan.is_popular && (
                     <Badge className="absolute right-4 top-4 bg-primary/15 text-primary">
                       Popular
@@ -300,7 +285,10 @@ export const Index = () => {
                     </div>
                     <div className="space-y-3">
                       {plan.features.map((feature) => (
-                        <div key={feature} className="flex items-start gap-2 text-sm text-text-secondary">
+                        <div
+                          key={feature}
+                          className="flex items-start gap-2 text-sm text-text-secondary"
+                        >
                           <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                           <span>{feature}</span>
                         </div>
@@ -309,7 +297,9 @@ export const Index = () => {
                     <Button
                       className="mt-auto w-full"
                       variant={plan.is_popular ? "default" : "secondary"}
-                      disabled={isRequestingPaymentLink || loadingPlan === plan.id}
+                      disabled={
+                        isRequestingPaymentLink || loadingPlan === plan.id
+                      }
                       onClick={() => onClickGetStarted(plan)}
                     >
                       {isRequestingPaymentLink && loadingPlan === plan.id ? (
@@ -321,6 +311,41 @@ export const Index = () => {
                   </CardContent>
                 </Card>
               ))}
+
+            {!isPlansLoading && (
+              <Card className="relative min-h-80 overflow-hidden border-primary/25 bg-surface-2 p-0">
+                <div className="absolute inset-0 hero-radial-glow opacity-60" />
+                <CardHeader className="relative">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                    <RadioTower className="h-5 w-5" />
+                  </div>
+                  <CardTitle>Higher volume</CardTitle>
+                  <CardDescription>
+                    For bigger transfer workloads, use this contact path until
+                    additional paid tiers are published.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="relative flex flex-col gap-5">
+                  <div className="space-y-3 text-sm text-text-secondary">
+                    {[
+                      "Custom bandwidth needs",
+                      "Workspace rollout planning",
+                      "Drive delivery workflow review",
+                    ].map((item) => (
+                      <div key={item} className="flex items-start gap-2">
+                        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <Button asChild className="mt-auto w-full">
+                    <a href="mailto:support@mirrordrive.xyz">
+                      Contact support
+                    </a>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </section>
       </main>

@@ -11,6 +11,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { RefundPolicy } from "./pages/RefundPolicy";
 import { Mirrors } from "./pages/Mirrors";
 import { AppShell } from "./components/AppShell";
+import { ThemeProvider } from "./components/ThemeProvider";
 
 const queryClient = new QueryClient();
 const App = () => (
@@ -24,21 +25,23 @@ const App = () => (
   >
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route element={<AppShell />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/mirrors/" element={<Mirrors />} />
-              <Route path="/mirrors/:id" element={<MirrorDetails />} />
-            </Route>
-            <Route path="/refund-policy" element={<RefundPolicy />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route element={<AppShell />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/mirrors/" element={<Mirrors />} />
+                <Route path="/mirrors/:id" element={<MirrorDetails />} />
+              </Route>
+              <Route path="/refund-policy" element={<RefundPolicy />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </ThemeProvider>
       </TooltipProvider>
     </QueryClientProvider>
   </Auth0Provider>

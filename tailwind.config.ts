@@ -24,7 +24,7 @@ export default {
 				mono: ['var(--font-mono)']
 			},
 			boxShadow: {
-				soft: '0 12px 32px hsl(220 14% 2% / 0.26)',
+				soft: '0 12px 32px hsl(var(--text-primary) / 0.08)',
 				lift: '0 14px 34px hsl(var(--accent-blue) / 0.18)'
 			},
 			colors: {
