@@ -13,6 +13,7 @@ import { Mirrors } from "./pages/Mirrors";
 import { Profile } from "./pages/Profile";
 import { Settings } from "./pages/Settings";
 import { About } from "./pages/About";
+import { Support } from "./pages/Support";
 import { AppShell } from "./components/AppShell";
 import { ThemeProvider } from "./components/ThemeProvider";
 
@@ -42,6 +43,7 @@ const App = () => (
                 <Route path="/settings" element={<Settings />} />
               </Route>
               <Route path="/about" element={<About />} />
+              <Route path="/support" element={<Support />} />
               <Route path="/refund-policy" element={<RefundPolicy />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />

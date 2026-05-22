@@ -45,7 +45,7 @@ const navItems = [
   { href: "/#workflow", label: "Workflow", icon: Workflow },
   { href: "/#pricing", label: "Pricing", icon: CreditCard },
   { href: "/about", label: "About", icon: Info },
-  { href: "mailto:support@mirrordrive.xyz", label: "Support", icon: Mail },
+  { href: "/support", label: "Support", icon: Mail },
 ];
 
 export const HomeHeader = () => {
