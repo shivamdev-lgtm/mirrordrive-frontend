@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ShellSkeleton = () => (
   <div className="min-h-svh bg-background">
@@ -13,11 +14,11 @@ const ShellSkeleton = () => (
       <main className="flex min-h-svh flex-1 flex-col">
         <div className="h-16 border-b border-border-subtle bg-surface-0" />
         <div className="space-y-6 p-4 sm:p-6 lg:p-8">
-          <div className="h-9 w-56 animate-pulse rounded-lg bg-surface-2" />
+          <Skeleton className="h-9 w-56 rounded-lg" />
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="h-28 animate-pulse rounded-xl bg-surface-2" />
-            <div className="h-28 animate-pulse rounded-xl bg-surface-2" />
-            <div className="h-28 animate-pulse rounded-xl bg-surface-2" />
+            <Skeleton className="h-28 rounded-xl" />
+            <Skeleton className="h-28 rounded-xl" />
+            <Skeleton className="h-28 rounded-xl" />
           </div>
         </div>
       </main>
@@ -29,11 +30,11 @@ const AuthErrorState = ({ message }: { message: string }) => (
   <div className="flex min-h-svh items-center justify-center bg-background px-4 text-foreground">
     <div className="w-full max-w-lg rounded-2xl border border-border-subtle bg-surface-2 p-6 shadow-soft">
       <p className="mb-2 text-sm font-semibold text-error">Authentication failed</p>
-      <h1 className="text-2xl font-semibold">Auth0 rejected this login request.</h1>
+      <h1 className="text-2xl font-semibold">We couldn't sign you in.</h1>
       <p className="mt-3 text-sm text-text-secondary">{message}</p>
       <div className="mt-5 rounded-xl border border-border-subtle bg-surface-1 p-4 text-sm text-text-secondary">
-        Check that `VITE_AUTH0_AUDIENCE` matches an API identifier configured in
-        the Auth0 tenant, then reload the app.
+        This is usually a temporary issue. Try refreshing the page or signing in
+        again. If it persists, contact support.
       </div>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Button asChild>

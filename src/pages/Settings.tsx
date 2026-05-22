@@ -7,12 +7,12 @@ export const Settings = () => {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm font-semibold text-primary">Workspace</p>
+        <p className="text-sm font-semibold text-primary">Account</p>
         <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
           Settings
         </h1>
         <p className="mt-2 text-text-secondary">
-          Local workspace preferences and account controls for MirrorDrive.
+          Manage your preferences and account settings.
         </p>
       </div>
 
@@ -29,7 +29,7 @@ export const Settings = () => {
               <div>
                 <p className="font-medium">Theme</p>
                 <p className="text-sm text-text-secondary">
-                  Switch between light and the dark rose workspace theme.
+                  Switch between light and dark mode.
                 </p>
               </div>
               <ThemeToggle />
@@ -47,10 +47,9 @@ export const Settings = () => {
           <CardContent className="space-y-4 pt-5">
             <div className="flex items-center justify-between gap-4 rounded-xl border border-border-subtle bg-surface-1 p-4">
               <div>
-                <p className="font-medium">Mirror status updates</p>
+                <p className="font-medium">Download status updates</p>
                 <p className="text-sm text-text-secondary">
-                  Notification delivery will be wired once backend preferences
-                  are available.
+                  Email notifications coming soon.
                 </p>
               </div>
               <Switch disabled />
@@ -64,16 +63,14 @@ export const Settings = () => {
           <ShieldCheck className="mb-4 h-5 w-5 text-success" />
           <h2 className="font-semibold">Security</h2>
           <p className="mt-2 text-sm text-text-secondary">
-            Sign-in, password, and connected identity controls are managed by
-            Auth0 for this project.
+            Manage your login and security settings from your account provider.
           </p>
         </Card>
         <Card className="p-5">
           <LifeBuoy className="mb-4 h-5 w-5 text-primary" />
           <h2 className="font-semibold">Support</h2>
           <p className="mt-2 text-sm text-text-secondary">
-            For workspace or Drive delivery issues, contact
-            support@mirrordrive.xyz.
+            Need help? Contact support@mirrordrive.xyz.
           </p>
         </Card>
       </div>

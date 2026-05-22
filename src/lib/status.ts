@@ -15,8 +15,26 @@ export const terminalMirrorStatuses = [
 ];
 
 export const formatStatus = (status?: TaskStatus | string) => {
-  if (!status) return "Queued";
-  return status.charAt(0).toUpperCase() + status.slice(1);
+  switch (status) {
+    case TaskStatus.Queued:
+      return "Waiting";
+    case TaskStatus.Downloading:
+      return "Downloading";
+    case TaskStatus.Uploading:
+      return "Saving to Drive";
+    case TaskStatus.Extracting:
+      return "Extracting files";
+    case TaskStatus.Archiving:
+      return "Compressing";
+    case TaskStatus.Completed:
+      return "Done";
+    case TaskStatus.Failed:
+      return "Failed";
+    case TaskStatus.Cancelled:
+      return "Cancelled";
+    default:
+      return "Waiting";
+  }
 };
 
 export const getStatusBadgeClass = (status?: TaskStatus | string) => {

@@ -70,8 +70,8 @@ export const MirrorForm = () => {
       });
 
       toast({
-        title: "Mirror created",
-        description: data.status,
+        title: "Download started",
+        description: "We'll save it to your Google Drive when it finishes.",
       });
 
       navigate(`/mirrors/${data.task_id}`);
@@ -79,10 +79,10 @@ export const MirrorForm = () => {
       const description =
         error instanceof AxiosError
           ? error.response?.data?.error || error.message
-          : "Failed to create mirror. Please try again.";
+          : "Couldn't start the download. Please try again.";
 
       toast({
-        title: "Error creating mirror",
+        title: "Download failed to start",
         description,
         variant: "destructive",
       });
@@ -104,10 +104,10 @@ export const MirrorForm = () => {
         </div>
         <div>
           <h2 className="text-lg font-semibold text-foreground">
-            Create mirror
+            New download
           </h2>
           <p className="text-sm text-text-secondary">
-            Paste a URL, magnet link, or upload a torrent file.
+            Paste a link or upload a .torrent file to start downloading.
           </p>
         </div>
       </div>
@@ -120,14 +120,14 @@ export const MirrorForm = () => {
               name="URL"
               render={({ field }) => (
                 <FormItem className="space-y-2">
-                  <Label htmlFor="url">URL or magnet link</Label>
+                  <Label htmlFor="url">Download link</Label>
                   <div className="relative">
                     <LinkIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
                     <Input
                       id="url"
                       type="text"
                       disabled={form.formState.isSubmitting || !!selectedFile}
-                      placeholder="https://example.com/file.zip or magnet:?xt=..."
+                      placeholder="Paste any download link here"
                       {...field}
                       value={selectedFile ? selectedFile.name : field.value}
                       className="pl-9"
@@ -144,7 +144,7 @@ export const MirrorForm = () => {
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <div className="flex items-center justify-between gap-3">
-                    <Label>Torrent file</Label>
+                    <Label>Or upload a .torrent file</Label>
                     {selectedFile && (
                       <Button type="button" variant="ghost" size="sm" onClick={resetFile}>
                         Remove
@@ -159,7 +159,7 @@ export const MirrorForm = () => {
                     disabled={form.formState.isSubmitting}
                   >
                     <FileUp className="h-4 w-4" />
-                    {selectedFile ? selectedFile.name : "Upload .torrent file"}
+                    {selectedFile ? selectedFile.name : "Choose .torrent file"}
                   </Button>
                   <input
                     id="torrentUpload"
@@ -183,28 +183,28 @@ export const MirrorForm = () => {
               name="mirrorType"
               render={({ field }) => (
                 <FormItem className="space-y-2">
-                  <Label>Mirror type</Label>
+                  <Label>Download type</Label>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select mirror type" />
+                      <SelectValue placeholder="Choose type" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="normal">
                         <span className="flex items-center gap-2">
                           <LinkIcon className="h-4 w-4" />
-                          Direct URL
+                          Link (direct download)
                         </span>
                       </SelectItem>
                       <SelectItem value="torrent">
                         <span className="flex items-center gap-2">
                           <Download className="h-4 w-4" />
-                          Torrent
+                          Torrent (P2P)
                         </span>
                       </SelectItem>
                       <SelectItem value="ytdl">
                         <span className="flex items-center gap-2">
                           <Video className="h-4 w-4" />
-                          Media URL
+                          Video or media link
                         </span>
                       </SelectItem>
                     </SelectContent>
@@ -217,7 +217,7 @@ export const MirrorForm = () => {
               <div className="space-y-3 rounded-xl border border-border-subtle bg-surface-1 p-3">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <FolderTree className="h-4 w-4 text-primary" />
-                  Select files
+                  Choose files
                 </div>
                 <TorrentFileSelectorDialogue
                   torrent={selectedFile ?? form.watch("URL") ?? ""}
@@ -289,7 +289,7 @@ export const MirrorForm = () => {
             />
 
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              Start mirror
+              Start download
             </Button>
           </form>
         </Form>

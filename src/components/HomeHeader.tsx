@@ -9,6 +9,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  Info,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -40,9 +41,10 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const navItems = [
-  { href: "#features", label: "Features", icon: Sparkles },
-  { href: "#workflow", label: "Workflow", icon: Workflow },
-  { href: "#pricing", label: "Pricing", icon: CreditCard },
+  { href: "/#features", label: "Features", icon: Sparkles },
+  { href: "/#workflow", label: "Workflow", icon: Workflow },
+  { href: "/#pricing", label: "Pricing", icon: CreditCard },
+  { href: "/about", label: "About", icon: Info },
   { href: "mailto:support@mirrordrive.xyz", label: "Support", icon: Mail },
 ];
 
@@ -124,7 +126,7 @@ export const HomeHeader = () => {
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate("/mirrors")}>
                     <Download className="mr-2 h-4 w-4 text-primary" />
-                    Mirror history
+                    Downloads
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate("/profile")}>
                     <UserCircle className="mr-2 h-4 w-4 text-primary" />
@@ -226,11 +228,11 @@ export const HomeHeader = () => {
               <div className="rounded-2xl border border-border-subtle bg-surface-2 p-4">
                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
                   <ShieldCheck className="h-4 w-4 text-success" />
-                  Workspace
+                  Your account
                 </div>
                 <p className="mb-4 text-sm text-text-secondary">
-                  Auth0-backed workspace access with private mirror history and
-                  Drive delivery links.
+                  Private account access with download history and Google Drive
+                  links only you can see.
                 </p>
                 {isAuthenticated ? (
                   <div className="space-y-2">
@@ -246,7 +248,7 @@ export const HomeHeader = () => {
                       onClick={() => navigate("/mirrors")}
                     >
                       <Download className="h-4 w-4" />
-                      Mirror history
+                      Downloads
                     </Button>
                     <Button
                       variant="secondary"
@@ -299,7 +301,7 @@ export const HomeHeader = () => {
             </div>
 
             <div className="border-t border-border-subtle p-5 text-xs text-text-tertiary">
-              Mirror files to Drive without keeping a local machine awake.
+              Cloud mirroring for files you want saved to Google Drive.
             </div>
           </SheetContent>
         </Sheet>

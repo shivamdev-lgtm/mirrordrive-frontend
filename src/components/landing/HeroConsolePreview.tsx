@@ -26,7 +26,7 @@ const pipelineRows = [
     source: "Torrent",
     status: "Processing",
     value: 88,
-    meta: "Extract queue - 14 files",
+    meta: "Extracting 14 files",
     icon: Archive,
     tone: "text-warning",
   },
@@ -35,7 +35,7 @@ const pipelineRows = [
     source: "Media URL",
     status: "Uploading",
     value: 94,
-    meta: "Drive handoff active",
+    meta: "Uploading to Google Drive",
     icon: UploadCloud,
     tone: "text-info",
   },
@@ -43,7 +43,7 @@ const pipelineRows = [
 
 const handoffItems = [
   { label: "Destination", value: "Google Drive", icon: Cloud },
-  { label: "Workspace", value: "Private user scope", icon: ShieldCheck },
+  { label: "Privacy", value: "Only you can see your files", icon: ShieldCheck },
   { label: "Final link", value: "Ready on completion", icon: Link2 },
 ];
 
@@ -57,12 +57,12 @@ export const HeroConsolePreview = () => {
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
               <Badge className="mb-3 bg-primary/15 text-primary">
-                Live pipeline preview
+                Live preview
               </Badge>
-              <h2 className="text-xl font-semibold">Transfer command center</h2>
+              <h2 className="text-xl font-semibold">Your download dashboard</h2>
               <p className="text-sm text-text-secondary">
-                Monitor intake, workers, post-processing, and Drive delivery in
-                one focused surface.
+                Track every download from start to finish: speed, progress, and
+                Drive delivery.
               </p>
             </div>
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
@@ -118,7 +118,7 @@ export const HeroConsolePreview = () => {
         </div>
         <div className="relative mt-3 flex items-center gap-2 rounded-2xl border border-border-subtle bg-surface-1/90 px-4 py-3 text-sm text-text-secondary">
           <CheckCircle className="h-4 w-4 text-success" />
-          Queue updates stream into the dashboard as workers progress.
+          Progress updates appear in real time.
         </div>
       </div>
     </div>

@@ -84,16 +84,11 @@ export const Dashboard = () => {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start">
         <div className="space-y-6">
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-semibold text-primary">
-              Workspace dashboard
-            </p>
             <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
-              Transfer operations
+              Your Downloads
             </h1>
             <p className="max-w-3xl text-text-secondary">
-              The authenticated dashboard now mirrors the enterprise console
-              shown on the home page, using your real mirror queue and delivery
-              state where the API exposes it.
+              See your active and completed downloads at a glance.
             </p>
           </div>
 

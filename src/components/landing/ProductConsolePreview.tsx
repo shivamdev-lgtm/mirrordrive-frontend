@@ -9,10 +9,10 @@ import {
 import { Progress } from "@/components/ui/progress";
 
 const stats = [
-  { label: "Active mirrors", value: "12", icon: Gauge, tone: "text-primary" },
-  { label: "Throughput", value: "148 MB/s", icon: UploadCloud, tone: "text-info" },
-  { label: "Delivered", value: "2.8 TB", icon: HardDrive, tone: "text-success" },
-  { label: "Needs review", value: "1", icon: AlertTriangle, tone: "text-warning" },
+  { label: "Active downloads", value: "12", icon: Gauge, tone: "text-primary" },
+  { label: "Speed", value: "148 MB/s", icon: UploadCloud, tone: "text-info" },
+  { label: "Total downloaded", value: "2.8 TB", icon: HardDrive, tone: "text-success" },
+  { label: "Needs attention", value: "1", icon: AlertTriangle, tone: "text-warning" },
 ];
 
 const rows = [
@@ -43,15 +43,15 @@ export const ProductConsolePreview = () => {
         <div className="mb-8 grid gap-4 lg:grid-cols-[0.72fr_1.28fr] lg:items-end">
           <div>
             <p className="mb-3 text-sm font-semibold text-primary">
-              Product console
+              How it looks
             </p>
             <h2 className="text-3xl font-semibold sm:text-4xl">
-              A real operations surface, not just a URL form.
+              More than a download button. A full dashboard.
             </h2>
           </div>
           <p className="max-w-2xl text-text-secondary lg:ml-auto">
-            Show active work, completed delivery, failures, and destination
-            context in a layout designed for repeated monitoring.
+            Track active downloads, see what's finished, and get your Drive
+            links all in one place.
           </p>
         </div>
 
@@ -88,7 +88,7 @@ export const ProductConsolePreview = () => {
                   </div>
                   <Progress value={row.progress} />
                   <div className="mt-2 flex justify-between text-xs text-text-secondary">
-                    <span>Google Drive handoff</span>
+                    <span>Uploading to Drive</span>
                     <span className="font-mono tabular">{row.progress}%</span>
                   </div>
                 </div>
@@ -98,13 +98,13 @@ export const ProductConsolePreview = () => {
             <div className="border-t border-border-subtle bg-surface-1 p-5 lg:border-l lg:border-t-0">
               <div className="rounded-2xl border border-border-subtle bg-surface-2 p-5">
                 <Cloud className="mb-5 h-6 w-6 text-primary" />
-                <h3 className="text-lg font-semibold">Drive delivery queue</h3>
+                <h3 className="text-lg font-semibold">Google Drive uploads</h3>
                 <p className="mt-2 text-sm text-text-secondary">
-                  Completed jobs expose their final Drive links from the same
-                  mirror detail view.
+                  When downloads finish, your Google Drive link shows up on the
+                  details page.
                 </p>
                 <div className="mt-5 space-y-3">
-                  {["Archive ready", "Share link generated", "Workspace scoped"].map(
+                  {["Download complete", "Sharing link ready", "Private to your account"].map(
                     (item) => (
                       <div key={item} className="flex items-center gap-2 text-sm">
                         <CheckCircle className="h-4 w-4 text-success" />

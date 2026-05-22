@@ -9,18 +9,21 @@ export const Footer = () => {
           <div className="space-y-4">
             <Logo />
             <p className="max-w-sm text-sm text-text-secondary">
-              File mirroring for people who want cloud access without babysitting
-              downloads.
+              Cloud mirroring for people who want downloads saved to Google
+              Drive without keeping a local machine awake.
             </p>
           </div>
 
           <div className="space-y-3">
             <h4 className="text-sm font-semibold text-foreground">Product</h4>
-            <a href="#features" className="block text-sm text-text-secondary transition-smooth hover:text-foreground">
+            <a href="/#features" className="block text-sm text-text-secondary transition-smooth hover:text-foreground">
               Features
             </a>
-            <a href="#pricing" className="block text-sm text-text-secondary transition-smooth hover:text-foreground">
+            <a href="/#pricing" className="block text-sm text-text-secondary transition-smooth hover:text-foreground">
               Pricing
+            </a>
+            <a href="/about" className="block text-sm text-text-secondary transition-smooth hover:text-foreground">
+              About
             </a>
           </div>
 

@@ -298,6 +298,88 @@
       inset 0 1px 0 hsl(var(--text-primary) / 0.06),
       0 24px 80px hsl(var(--accent-blue) / 0.12);
   }
+
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(hsl(var(--surface-3) / 0.88), hsl(var(--surface-3) / 0.88)),
+      hsl(var(--surface-2));
+  }
+
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--accent-blue) / 0.12),
+      transparent
+    );
+    animation: skeleton-shimmer 1.55s var(--ease-out) infinite;
+  }
+
+  .dark .skeleton-shimmer {
+    background:
+      linear-gradient(hsl(var(--surface-3) / 0.8), hsl(var(--surface-3) / 0.8)),
+      hsl(var(--surface-2));
+  }
+
+  .dark .skeleton-shimmer::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--primary) / 0.2),
+      transparent
+    );
+  }
+
+  .dark .glass-hover:hover {
+    border-color: hsl(var(--primary) / 0.34);
+    background-color: hsl(var(--surface-4) / 0.82);
+    box-shadow: 0 12px 32px hsl(var(--primary) / 0.1);
+  }
+
+  .dark .hover\:bg-surface-2:hover {
+    background-color: hsl(var(--surface-3) / 0.92);
+  }
+
+  .dark .hover\:bg-surface-3:hover {
+    background-color: hsl(var(--surface-4) / 0.88);
+  }
+
+  .dark .hover\:border-border-default:hover {
+    border-color: hsl(var(--primary) / 0.38);
+  }
+
+  .dark .hover\:bg-primary\/10:hover {
+    background-color: hsl(var(--primary) / 0.16);
+  }
+
+  .dark .hover\:bg-primary\/20:hover {
+    background-color: hsl(var(--primary) / 0.24);
+  }
+
+  .social-proof-fade {
+    mask-image: linear-gradient(to bottom, black 0%, black 68%, transparent 100%);
+  }
+
+  .social-proof-card {
+    background:
+      linear-gradient(145deg, hsl(var(--surface-2) / 0.94), hsl(var(--surface-1) / 0.94)),
+      radial-gradient(circle at 10% 0%, hsl(var(--primary) / 0.12), transparent 14rem);
+  }
+
+  .dark .social-proof-card:hover {
+    background:
+      linear-gradient(145deg, hsl(var(--surface-4) / 0.68), hsl(var(--surface-2) / 0.95)),
+      radial-gradient(circle at 15% 0%, hsl(var(--primary) / 0.22), transparent 16rem);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--text-primary) / 0.08),
+      0 20px 52px hsl(var(--primary) / 0.14);
+  }
 }
 
 @keyframes page-fade {
@@ -339,6 +421,12 @@
   0% {
     transform: translateX(-100%);
   }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes skeleton-shimmer {
   100% {
     transform: translateX(100%);
   }

@@ -7,13 +7,27 @@ import {
 import { MirrorCard } from "./MirrorCard";
 import { TaskStatus } from "@/models/Mirror";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const MirrorSkeleton = () => (
-  <Card className="h-40 animate-pulse bg-surface-2" />
+  <Card className="p-4">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-5 w-4/5" />
+        <Skeleton className="mt-3 h-4 w-32" />
+      </div>
+      <Skeleton className="h-7 w-20 rounded-full" />
+    </div>
+    <Skeleton className="mt-5 h-2 w-full rounded-full" />
+    <div className="mt-4 flex items-center justify-between">
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="h-4 w-10" />
+    </div>
+  </Card>
 );
 
 export const MirrorGrid = ({
-  caption = "Your Mirrors",
+  caption = "Your downloads",
   status = [],
   visibleIfEmpty = false,
   autoRefresh = true,
@@ -68,9 +82,9 @@ export const MirrorGrid = ({
         <Card className="flex min-h-40 flex-col items-center justify-center gap-3 p-6 text-center">
           <Search className="h-8 w-8 text-text-tertiary" />
           <div>
-            <p className="font-medium text-foreground">No mirrors yet</p>
+            <p className="font-medium text-foreground">No downloads yet</p>
             <p className="text-sm text-text-secondary">
-              New mirror jobs will appear here as soon as they are created.
+              New downloads will appear here as soon as they are created.
             </p>
           </div>
         </Card>

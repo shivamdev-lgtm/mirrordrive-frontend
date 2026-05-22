@@ -8,17 +8,17 @@ const useCases = [
   },
   {
     title: "Collect media assets",
-    description: "Mirror long media files and keep the final output in one workspace.",
+    description: "Download long videos or audio and save them straight to Google Drive.",
     icon: Clapperboard,
   },
   {
     title: "Select torrent files",
-    description: "Pick the exact files needed before queueing a torrent mirror.",
+    description: "Select only the files you want before starting a torrent download.",
     icon: CloudDownload,
   },
   {
-    title: "Package deliveries",
-    description: "Compress folders or extract archives as part of the mirror flow.",
+    title: "Zip & extract",
+    description: "Compress downloads into a ZIP or extract archives automatically.",
     icon: Archive,
   },
 ];
@@ -30,7 +30,7 @@ export const UseCaseGrid = () => {
         <div className="mb-8 max-w-3xl">
           <p className="mb-3 text-sm font-semibold text-primary">Use cases</p>
           <h2 className="text-3xl font-semibold sm:text-4xl">
-            Built for file movement jobs that keep coming back.
+            Perfect for downloads you do again and again.
           </h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

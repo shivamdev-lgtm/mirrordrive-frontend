@@ -12,6 +12,7 @@ import {
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Mirror, TaskStatus } from "@/models/Mirror";
 import { cn, humanFileSize, timeAgo } from "@/lib/utils";
 import {
@@ -35,10 +36,10 @@ const formatThroughput = (bytesPerSecond: number) =>
 
 const getDeliveryText = (mirror: Mirror) => {
   if (mirror.status === TaskStatus.Completed && mirror.upload_url) {
-    return "Drive link ready";
+    return "Google Drive link ready";
   }
-  if (mirror.status === TaskStatus.Uploading) return "Drive handoff active";
-  if (mirror.status === TaskStatus.Failed) return "Needs review";
+  if (mirror.status === TaskStatus.Uploading) return "Saving to Google Drive";
+  if (mirror.status === TaskStatus.Failed) return "Needs attention";
   if (mirror.status === TaskStatus.Cancelled) return "Cancelled";
   return "Google Drive pending";
 };
@@ -48,6 +49,41 @@ const getTerminalIcon = (status: TaskStatus) => {
   if (status === TaskStatus.Failed) return AlertTriangle;
   return RotateCcw;
 };
+
+const OperationsRowSkeleton = () => (
+  <div className="p-5">
+    <div className="rounded-2xl border border-border-subtle bg-surface-1 p-4">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <Skeleton className="h-5 w-3/5" />
+          <Skeleton className="mt-3 h-4 w-44" />
+        </div>
+        <Skeleton className="h-7 w-24 rounded-full" />
+      </div>
+      <Skeleton className="h-2 w-full rounded-full" />
+      <div className="mt-3 flex justify-between">
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-3 w-10" />
+      </div>
+    </div>
+  </div>
+);
+
+const DeliveryRowSkeleton = () => (
+  <div className="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-surface-1 p-3">
+    <div className="flex min-w-0 flex-1 gap-2">
+      <Skeleton className="mt-0.5 h-4 w-4 rounded-full" />
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="mt-3 h-3 w-32" />
+      </div>
+    </div>
+    <div className="flex shrink-0 items-center gap-2">
+      <Skeleton className="h-7 w-24 rounded-full" />
+      <Skeleton className="h-7 w-7 rounded-md" />
+    </div>
+  </div>
+);
 
 export const DashboardOperationsSurface = ({
   activeCount,
@@ -80,7 +116,7 @@ export const DashboardOperationsSurface = ({
 
   const stats: ConsoleStat[] = [
     {
-      label: "Active mirrors",
+      label: "Active downloads",
       value: formatMetricCount(activeCount),
       icon: Gauge,
       tone: "text-primary",
@@ -98,7 +134,7 @@ export const DashboardOperationsSurface = ({
       tone: "text-success",
     },
     {
-      label: "Needs review",
+      label: "Needs attention",
       value: formatMetricCount(reviewCount),
       icon: AlertTriangle,
       tone: "text-warning",
@@ -115,7 +151,11 @@ export const DashboardOperationsSurface = ({
               className="rounded-2xl border border-border-subtle bg-surface-2 p-4"
             >
               <stat.icon className={cn("mb-4 h-5 w-5", stat.tone)} />
-              <p className="text-2xl font-semibold tabular">{stat.value}</p>
+              {isLoading ? (
+                <Skeleton className="mb-2 h-8 w-24" />
+              ) : (
+                <p className="text-2xl font-semibold tabular">{stat.value}</p>
+              )}
               <p className="text-sm text-text-secondary">{stat.label}</p>
             </div>
           ))}
@@ -126,19 +166,17 @@ export const DashboardOperationsSurface = ({
         <div className="divide-y divide-border-subtle">
           {isLoading &&
             [0, 1, 2, 3, 4].map((item) => (
-              <div key={item} className="p-5">
-                <div className="h-20 animate-pulse rounded-2xl bg-surface-3" />
-              </div>
+              <OperationsRowSkeleton key={item} />
             ))}
 
           {!isLoading && visibleRows.length === 0 && (
             <div className="p-5">
               <div className="rounded-2xl border border-dashed border-border-default bg-surface-1 p-5">
-                <h3 className="font-semibold">No mirror activity yet</h3>
-                <p className="mt-2 text-sm text-text-secondary">
-                  Recent jobs will appear here with the same status language used
-                  across the public product preview.
-                </p>
+                <h3 className="font-semibold">No download activity yet</h3>
+              <p className="mt-2 text-sm text-text-secondary">
+                  Recent downloads will appear here with clear status, progress,
+                  and Google Drive links.
+              </p>
               </div>
             </div>
           )}
@@ -156,7 +194,7 @@ export const DashboardOperationsSurface = ({
                   <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">
-                        {mirror.name || "Untitled mirror"}
+                        {mirror.name || "Untitled download"}
                       </p>
                       <p className="text-sm text-text-secondary">
                         {getDeliveryText(mirror)}
@@ -173,7 +211,7 @@ export const DashboardOperationsSurface = ({
                   </div>
                   <Progress value={progress} />
                   <div className="mt-2 flex justify-between text-xs text-text-secondary">
-                    <span>{humanFileSize(mirror.completed_length_bytes)} mirrored</span>
+                    <span>{humanFileSize(mirror.completed_length_bytes)} downloaded</span>
                     <span className="font-mono tabular">
                       {progress.toFixed(0)}%
                     </span>
@@ -188,10 +226,10 @@ export const DashboardOperationsSurface = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <Cloud className="mb-5 h-6 w-6 text-primary" />
-                <h3 className="text-lg font-semibold">Drive delivery queue</h3>
+                <h3 className="text-lg font-semibold">Google Drive uploads</h3>
                 <p className="mt-2 text-sm text-text-secondary">
-                  Newest completed and review jobs stay here, with Drive links
-                  surfaced as soon as the API has them.
+                  Newest completed and attention-needed downloads stay here,
+                  with Drive links surfaced as soon as they are ready.
                 </p>
               </div>
               <span className="shrink-0 rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-text-secondary">
@@ -200,7 +238,12 @@ export const DashboardOperationsSurface = ({
             </div>
 
             <div className="mt-5 space-y-3">
-              {deliveryRows.map((mirror) => {
+              {isLoading &&
+                [0, 1, 2, 3].map((item) => (
+                  <DeliveryRowSkeleton key={item} />
+                ))}
+
+              {!isLoading && deliveryRows.map((mirror) => {
                 const Icon = getTerminalIcon(mirror.status);
 
                 return (
@@ -224,7 +267,7 @@ export const DashboardOperationsSurface = ({
                       />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
-                          {mirror.name || "Untitled mirror"}
+                          {mirror.name || "Untitled download"}
                         </p>
                         <p className="mt-1 text-xs text-text-secondary">
                           {humanFileSize(mirror.size_bytes)} - {timeAgo(mirror.updated_at_utc)}
@@ -257,17 +300,17 @@ export const DashboardOperationsSurface = ({
                 );
               })}
 
-              {deliveryRows.length === 0 && (
+              {!isLoading && deliveryRows.length === 0 && (
                 <div className="rounded-xl border border-dashed border-border-default bg-surface-1 p-4">
                   <p className="text-sm text-text-secondary">
                     Files will appear here once upload completes or needs
-                    review.
+                    attention.
                   </p>
                 </div>
               )}
             </div>
             <Button asChild className="mt-5 w-full" variant="secondary">
-              <Link to="/mirrors">Open mirror history</Link>
+              <Link to="/mirrors">Open download history</Link>
             </Button>
           </div>
         </div>

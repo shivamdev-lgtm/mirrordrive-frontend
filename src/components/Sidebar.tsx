@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { label: "Dashboard", route: "/dashboard", icon: LayoutDashboard },
-  { label: "Mirrors", route: "/mirrors", icon: Download },
+  { label: "Downloads", route: "/mirrors", icon: Download },
   { label: "Settings", route: "/settings", icon: Settings },
 ];
 

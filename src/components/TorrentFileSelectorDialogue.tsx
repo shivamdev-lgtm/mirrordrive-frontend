@@ -83,11 +83,11 @@ export const TorrentFileSelectorDialogue = <TFieldValues extends FieldValues,>({
           }
         >
           <File className="h-4 w-4" />
-          {isLoadingTorrentInfo && "Loading Files..."}
+          {isLoadingTorrentInfo && "Loading files..."}
           {!isLoadingTorrentInfo &&
             !isErrorTorrentInfo &&
             torrentInfo?.files?.length &&
-            `Select Torrent Files (${torrentInfo?.files?.length} available)`}
+            `Choose torrent files (${torrentInfo?.files?.length} available)`}
           {!isLoadingTorrentInfo &&
             !isErrorTorrentInfo &&
             !torrentInfo?.files?.length &&
@@ -96,7 +96,7 @@ export const TorrentFileSelectorDialogue = <TFieldValues extends FieldValues,>({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Select Torrent Files</DialogTitle>
+          <DialogTitle>Choose torrent files</DialogTitle>
         </DialogHeader>
         <FormField
           control={formControl}

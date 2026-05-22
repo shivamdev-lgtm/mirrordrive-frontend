@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { CircularSpinner } from "@/components/ui/circular-progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useMirrorItemsToFileNodes } from "@/hooks/useMirrorItemToFileNode";
 import { Mirror, PostDownloadTask, TaskStatus } from "@/models/Mirror";
 import { humanFileSize, timeAgo } from "@/lib/utils";
@@ -31,6 +31,7 @@ import {
   getProgressPercent,
   getStatusBadgeClass,
   getStatusTextClass,
+  isActiveMirror,
 } from "@/lib/status";
 
 const DetailRow = ({
@@ -60,6 +61,102 @@ const DetailRow = ({
   </div>
 );
 
+const DetailRowSkeleton = () => (
+  <div className="flex items-center justify-between gap-4">
+    <div className="flex items-center gap-2">
+      <Skeleton className="h-4 w-4 rounded-full" />
+      <Skeleton className="h-4 w-24" />
+    </div>
+    <Skeleton className="h-4 w-28" />
+  </div>
+);
+
+const FileTreeSkeleton = () => (
+  <div className="rounded-xl border border-border-subtle bg-surface-1 p-3">
+    <div className="space-y-3">
+      {[0, 1, 2, 3].map((item) => (
+        <div key={item} className="flex items-center gap-3 rounded-lg bg-surface-2 p-3">
+          <Skeleton className="h-4 w-4 rounded-sm" />
+          <Skeleton className="h-4 flex-1" />
+          <Skeleton className="h-4 w-16" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const MirrorDetailsSkeleton = () => (
+  <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="space-y-6">
+      <Card className="overflow-hidden p-0">
+        <CardHeader className="border-b border-border-subtle">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0 flex-1">
+              <Skeleton className="h-7 w-24 rounded-full" />
+              <Skeleton className="mt-4 h-8 w-full max-w-lg" />
+              <Skeleton className="mt-3 h-4 w-full max-w-2xl" />
+            </div>
+            <Skeleton className="h-5 w-24" />
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-6 pt-5">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-14" />
+            </div>
+            <Skeleton className="h-2 w-full rounded-full" />
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="rounded-xl border border-border-subtle bg-surface-1 p-4"
+                >
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="mt-3 h-5 w-24" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <Skeleton className="h-14 w-full rounded-xl" />
+        </CardContent>
+      </Card>
+
+      <Card className="p-0">
+        <CardHeader className="border-b border-border-subtle">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-5 rounded-full" />
+            <Skeleton className="h-6 w-28" />
+          </div>
+        </CardHeader>
+        <CardContent className="pt-5">
+          <FileTreeSkeleton />
+        </CardContent>
+      </Card>
+    </div>
+
+    <aside className="space-y-6">
+      <Card className="p-5">
+        <Skeleton className="mb-5 h-6 w-24" />
+        <div className="space-y-4">
+          {[0, 1, 2, 3].map((item) => (
+            <DetailRowSkeleton key={item} />
+          ))}
+          <Separator />
+          {[0, 1].map((item) => (
+            <DetailRowSkeleton key={item} />
+          ))}
+        </div>
+      </Card>
+      <Card className="p-5">
+        <Skeleton className="mb-4 h-6 w-20" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="mt-3 h-4 w-4/5" />
+      </Card>
+    </aside>
+  </div>
+);
+
 export const MirrorDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -84,7 +181,7 @@ export const MirrorDetails = () => {
     if (isErrorMirrorFiles) {
       toast({
         title: "Error",
-        description: "Failed to load mirror files.",
+        description: "Couldn't load files. Please try again.",
         variant: "destructive",
       });
     }
@@ -98,11 +195,37 @@ export const MirrorDetails = () => {
 
     (async () => {
       try {
+        setError(null);
+        const token = await getToken();
+        const mirrorResponse = await fetch(
+          `${import.meta.env.VITE_BASE_URL}/api/mirror/${id}`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          }
+        );
+
+        if (!mirrorResponse.ok) {
+          throw new Error(
+            `Download details request failed: ${mirrorResponse.status} ${mirrorResponse.statusText}`
+          );
+        }
+
+        const snapshot = new Mirror(await mirrorResponse.json());
+        if (!mounted) return;
+
+        setMirror(snapshot);
+        if (!isActiveMirror(snapshot.status)) return;
+
         await fetchEventSource(`${import.meta.env.VITE_BASE_URL}/api/mirror/${id}`, {
           method: "GET",
           headers: {
             Accept: "text/event-stream",
-            Authorization: `Bearer ${await getToken()}`,
+            Authorization: `Bearer ${token}`,
           },
           signal: controller.signal,
           async onopen(res) {
@@ -110,16 +233,15 @@ export const MirrorDetails = () => {
               .get("content-type")
               ?.includes("text/event-stream");
             if (res.ok && isSSE) return;
-            if (res.status >= 400 && res.status < 500 && res.status !== 429) {
-              throw new Error(`SSE failed: ${res.status} ${res.statusText}`);
-            }
+            throw new Error("Connection lost. Retrying...");
           },
           onmessage(event) {
+            if (!event.data) return;
             try {
               const parsed = JSON.parse(event.data);
               if (mounted) setMirror(new Mirror(parsed));
             } catch {
-              if (mounted) setError("Failed to parse mirror details.");
+              if (mounted) setError("Something went wrong loading the details.");
             }
           },
           onerror(err) {
@@ -128,7 +250,7 @@ export const MirrorDetails = () => {
         });
       } catch {
         if (mounted && !controller.signal.aborted) {
-          setError("Failed to load mirror details.");
+          setError("Couldn't load download details. Please try again.");
         }
       }
     })();
@@ -185,9 +307,7 @@ export const MirrorDetails = () => {
       </div>
 
       {mirror === null && !error && (
-        <Card className="flex min-h-80 items-center justify-center p-8">
-          <CircularSpinner size={36} strokeWidth={5} />
-        </Card>
+        <MirrorDetailsSkeleton />
       )}
 
       {error && (
@@ -213,10 +333,10 @@ export const MirrorDetails = () => {
                       {formatStatus(mirror.status)}
                     </Badge>
                     <CardTitle className="mt-4 truncate text-2xl" title={mirror.name}>
-                      {mirror.name || "Untitled mirror"}
+                      {mirror.name || "Untitled download"}
                     </CardTitle>
                     <p className="mt-2 max-w-2xl truncate font-mono text-sm text-text-secondary">
-                      {mirror.url || "No source URL"}
+                      {mirror.url || "No link provided"}
                     </p>
                   </div>
                   <div className={`text-sm font-medium ${getStatusTextClass(mirror.status)}`}>
@@ -287,12 +407,10 @@ export const MirrorDetails = () => {
                 </CardHeader>
                 <CardContent className="pt-5">
                   {isLoadingMirrorFiles ? (
-                    <div className="flex items-center justify-center py-8">
-                      <CircularSpinner size={28} strokeWidth={4} />
-                    </div>
+                    <FileTreeSkeleton />
                   ) : !mirrorFiles?.data.files.length ? (
                     <div className="rounded-xl border border-border-subtle bg-surface-1 p-6 text-center text-sm text-text-secondary">
-                      No files available.
+                      Files will appear once the upload completes.
                     </div>
                   ) : (
                     <div className="rounded-xl border border-border-subtle bg-surface-1 p-2">
@@ -323,34 +441,44 @@ export const MirrorDetails = () => {
                 />
                 {mirror.status === TaskStatus.Downloading && (
                   <>
-                    <DetailRow icon={Globe} label="Seeds" value={`${mirror.seed_count ?? 0}`} mono />
-                    <DetailRow icon={Globe} label="Peers" value={`${mirror.peer_count ?? 0}`} mono />
+                    <DetailRow
+                      icon={Globe}
+                      label="Sources available"
+                      value={`${mirror.seed_count ?? 0}`}
+                      mono
+                    />
+                    <DetailRow
+                      icon={Globe}
+                      label="Connected peers"
+                      value={`${mirror.peer_count ?? 0}`}
+                      mono
+                    />
                   </>
                 )}
                 <Separator />
                 <DetailRow
                   icon={Settings}
-                  label="Post action"
+                  label="After download"
                   value={
                     mirror.post_download_task === PostDownloadTask.Extract
-                      ? "Extract"
+                      ? "Extract files"
                       : mirror.post_download_task === PostDownloadTask.Archive
-                        ? "Archive"
-                        : "None"
+                        ? "Compress to ZIP"
+                        : "No extra processing"
                   }
                 />
                 <DetailRow
                   icon={LinkIcon}
-                  label="Upload"
-                  value={mirror.upload_id ? "Available" : "Pending"}
+                  label="Drive upload"
+                  value={mirror.upload_id ? "Ready" : "In progress"}
                 />
               </div>
             </Card>
 
             <Card className="p-5">
-              <h2 className="mb-3 text-lg font-semibold">Source</h2>
+              <h2 className="mb-3 text-lg font-semibold">Download link</h2>
               <p className="break-all font-mono text-xs leading-5 text-text-secondary">
-                {mirror.url || "No source URL available"}
+                {mirror.url || "No link provided"}
               </p>
             </Card>
           </aside>

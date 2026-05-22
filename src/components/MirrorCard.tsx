@@ -30,7 +30,7 @@ export const MirrorCard = ({ mirror }: { mirror: Mirror }) => {
     await navigator.clipboard.writeText(mirror.upload_url);
     toast({
       title: "Link copied",
-      description: "The Google Drive link is ready to share.",
+      description: "Link copied to clipboard.",
     });
   };
 
@@ -47,7 +47,7 @@ export const MirrorCard = ({ mirror }: { mirror: Mirror }) => {
             className="block truncate text-sm font-semibold text-foreground hover:text-primary"
             title={mirror.name}
           >
-            {mirror.name || "Untitled mirror"}
+            {mirror.name || "Untitled download"}
           </Link>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text-secondary">
             <span className="font-mono tabular">{humanFileSize(mirror.size_bytes)}</span>
@@ -58,7 +58,7 @@ export const MirrorCard = ({ mirror }: { mirror: Mirror }) => {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Mirror actions">
+            <Button variant="ghost" size="icon" aria-label="Download actions">
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>

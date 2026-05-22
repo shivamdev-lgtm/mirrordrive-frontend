@@ -1,0 +1,83 @@
+[
+  {
+    "id": "research-downloads",
+    "source": "twitter",
+    "author": "Research workflow",
+    "handle": "@dataset_ops",
+    "role": "Public dataset archiving",
+    "body": "The best part is starting a large file transfer, closing the laptop, and coming back to a Google Drive link.",
+    "meta": "Cloud download note"
+  },
+  {
+    "id": "github-release",
+    "source": "github",
+    "author": "Release archive",
+    "handle": "github.com/releases",
+    "role": "Project assets",
+    "body": "MirrorDrive is useful for pulling release bundles into Drive without turning a local machine into a download server.",
+    "meta": "Issue-style feedback"
+  },
+  {
+    "id": "media-ops",
+    "source": "testimonial",
+    "author": "Media team",
+    "handle": "Video collection",
+    "role": "Long-form media",
+    "body": "Long media files are easier to collect when progress, final size, and the Drive destination are visible on one page.",
+    "meta": "Workflow feedback"
+  },
+  {
+    "id": "torrent-selective",
+    "source": "twitter",
+    "author": "Torrent power user",
+    "handle": "@selective_files",
+    "role": "Selective torrent download",
+    "body": "Choosing only the files I need before downloading keeps the Drive folder clean and saves bandwidth.",
+    "meta": "Torrent workflow"
+  },
+  {
+    "id": "drive-handoff",
+    "source": "testimonial",
+    "author": "Drive-first user",
+    "handle": "Personal archive",
+    "role": "Google Drive delivery",
+    "body": "It feels like a remote download manager built around the final Drive link instead of a folder on my desktop.",
+    "meta": "Product note"
+  },
+  {
+    "id": "archive-tools",
+    "source": "github",
+    "author": "Archive maintainer",
+    "handle": "download-tools",
+    "role": "Zip and extract",
+    "body": "Automatic zip and extract options are the difference between just downloading a file and actually preparing it for use.",
+    "meta": "Feature request"
+  },
+  {
+    "id": "dashboard-trust",
+    "source": "testimonial",
+    "author": "Ops reviewer",
+    "handle": "Download dashboard",
+    "role": "Status visibility",
+    "body": "The dashboard makes the state obvious: waiting, downloading, saving to Drive, done, or needs attention.",
+    "meta": "Dashboard feedback"
+  },
+  {
+    "id": "team-sharing",
+    "source": "twitter",
+    "author": "Team handoff",
+    "handle": "@drive_links",
+    "role": "Sharing files",
+    "body": "Once the download is done, the important artifact is the Drive link. Everything else should get out of the way.",
+    "meta": "Sharing workflow"
+  },
+  {
+    "id": "local-machine",
+    "source": "github",
+    "author": "Laptop saver",
+    "handle": "cloud-mirroring",
+    "role": "No local babysitting",
+    "body": "Cloud mirroring is exactly the right model for downloads that should finish even when the browser is closed.",
+    "meta": "Architecture note"
+  }
+]

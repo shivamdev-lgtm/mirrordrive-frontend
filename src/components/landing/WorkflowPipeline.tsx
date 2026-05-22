@@ -14,28 +14,28 @@ const steps = [
     icon: Link2,
   },
   {
-    title: "Resolve metadata",
-    description: "MirrorDrive reads source details before placing work in queue.",
+    title: "Analyze file",
+    description: "MirrorDrive checks the file details before starting the download.",
     icon: FileSearch,
   },
   {
     title: "Download",
-    description: "Workers stream progress, speed, size, and ETA into the dashboard.",
+    description: "Watch live progress, speed, and estimated time on your dashboard.",
     icon: DatabaseZap,
   },
   {
     title: "Process",
-    description: "Keep original files, extract archives, or compress into ZIP.",
+    description: "Keep files as-is, extract compressed archives, or bundle into a ZIP.",
     icon: Archive,
   },
   {
     title: "Upload",
-    description: "Finished output is delivered to the configured Drive destination.",
+    description: "Your files are uploaded to your Google Drive automatically.",
     icon: CloudUpload,
   },
   {
     title: "Share",
-    description: "Open the final Drive link from mirror details when complete.",
+    description: "Open or share your Google Drive link once the download is done.",
     icon: Share2,
   },
 ];

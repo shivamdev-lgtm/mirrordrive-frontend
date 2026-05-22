@@ -8,25 +8,25 @@ const rows = [
     media: true,
   },
   {
-    capability: "Selective file picking",
+    capability: "Choose specific files",
     url: false,
     torrent: true,
     media: false,
   },
   {
-    capability: "Archive or extract",
+    capability: "Zip or extract",
     url: true,
     torrent: true,
     media: true,
   },
   {
-    capability: "Drive delivery",
+    capability: "Google Drive upload",
     url: true,
     torrent: true,
     media: true,
   },
   {
-    capability: "Workspace history",
+    capability: "Download history",
     url: true,
     torrent: true,
     media: true,
@@ -53,15 +53,14 @@ export const CapabilityMatrix = () => {
       <div className="mb-8 grid gap-4 lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
         <div>
           <p className="mb-3 text-sm font-semibold text-primary">
-            Capability map
+            Feature comparison
           </p>
           <h2 className="text-3xl font-semibold sm:text-4xl">
-            Clear support across every mirror type.
+            What each download type supports.
           </h2>
         </div>
         <p className="max-w-2xl text-text-secondary lg:ml-auto">
-          Enterprise users need to know what each source type can do before they
-          create work. This matrix keeps the product honest and scannable.
+          Here's what you can do with each type of download.
         </p>
       </div>
 

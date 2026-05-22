@@ -14,7 +14,8 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Mirror, TaskStatus } from "@/models/Mirror";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Mirror, PostDownloadTask, TaskStatus } from "@/models/Mirror";
 import { cn, humanFileSize, timeAgo } from "@/lib/utils";
 import {
   formatStatus,
@@ -56,9 +57,9 @@ const getStatusTone = (status: TaskStatus) => {
 };
 
 const getMirrorMeta = (mirror: Mirror) => {
-  if (mirror.status === TaskStatus.Queued) return "Waiting for worker";
-  if (mirror.status === TaskStatus.Completed) return "Drive handoff complete";
-  if (mirror.speed <= 0) return "Progress is syncing";
+  if (mirror.status === TaskStatus.Queued) return "Waiting to start";
+  if (mirror.status === TaskStatus.Completed) return "Saved to Google Drive";
+  if (mirror.speed <= 0) return "Starting...";
 
   const speed = `${humanFileSize(mirror.speed, true)}/s`;
   return mirror.readable_eta === "N/A"
@@ -68,17 +69,40 @@ const getMirrorMeta = (mirror: Mirror) => {
 
 const getMirrorSource = (mirror: Mirror) => {
   if (mirror.url?.startsWith("magnet:")) return "Magnet";
-  if (mirror.post_download_task !== "none") {
-    return `${formatStatus(mirror.post_download_task)} enabled`;
+  if (mirror.post_download_task === PostDownloadTask.Extract) {
+    return "Extract files after download";
   }
-  return mirror.upload_url ? "Drive delivery" : "Remote source";
+  if (mirror.post_download_task === PostDownloadTask.Archive) {
+    return "Compress after download";
+  }
+  return mirror.upload_url ? "Uploading to Drive" : "Direct link";
 };
 
 const handoffItems = [
   { label: "Destination", value: "Google Drive", icon: Cloud },
-  { label: "Workspace", value: "Private user scope", icon: ShieldCheck },
+  { label: "Privacy", value: "Only you can see your files", icon: ShieldCheck },
   { label: "Final link", value: "Ready on completion", icon: Link2 },
 ];
+
+const CommandCenterMirrorSkeleton = () => (
+  <div className="rounded-2xl border border-border-subtle bg-surface-2 p-4">
+    <div className="mb-4 flex items-start gap-3">
+      <Skeleton className="h-9 w-9 rounded-lg" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-3">
+          <Skeleton className="h-5 w-3/5" />
+          <Skeleton className="h-7 w-24 rounded-full" />
+        </div>
+        <Skeleton className="mt-3 h-3 w-40" />
+      </div>
+    </div>
+    <Skeleton className="h-2 w-full rounded-full" />
+    <div className="mt-3 flex items-center justify-between gap-3">
+      <Skeleton className="h-3 w-36" />
+      <Skeleton className="h-3 w-10" />
+    </div>
+  </div>
+);
 
 export const DashboardCommandCenter = ({
   activeMirrors,
@@ -96,12 +120,11 @@ export const DashboardCommandCenter = ({
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <Badge className="mb-3 bg-primary/15 text-primary">
-              Live workspace pipeline
+              Active downloads
             </Badge>
-            <h2 className="text-xl font-semibold">Transfer command center</h2>
+            <h2 className="text-xl font-semibold">Downloads</h2>
             <p className="max-w-2xl text-sm text-text-secondary">
-              The same console preview from the home page, now backed by your
-              current mirror queue.
+              Your active downloads with live progress.
             </p>
           </div>
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
@@ -112,10 +135,7 @@ export const DashboardCommandCenter = ({
         <div className="space-y-3">
           {isLoading &&
             [0, 1, 2].map((item) => (
-              <div
-                key={item}
-                className="h-28 animate-pulse rounded-2xl border border-border-subtle bg-surface-2"
-              />
+              <CommandCenterMirrorSkeleton key={item} />
             ))}
 
           {!isLoading && visibleMirrors.length === 0 && (
@@ -123,10 +143,9 @@ export const DashboardCommandCenter = ({
               <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-surface-3 text-text-secondary">
                 <Clock3 className="h-5 w-5" />
               </div>
-              <h3 className="font-semibold">Queue is idle</h3>
+              <h3 className="font-semibold">No active downloads</h3>
               <p className="mt-2 text-sm text-text-secondary">
-                Start a mirror and it will appear here with live status, speed,
-                ETA, and delivery progress.
+                Start a download and track it here in real time.
               </p>
             </div>
           )}
@@ -154,7 +173,7 @@ export const DashboardCommandCenter = ({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-3">
                         <p className="truncate text-sm font-semibold">
-                          {mirror.name || "Untitled mirror"}
+                          {mirror.name || "Untitled download"}
                         </p>
                         <span
                           className={cn(
@@ -201,10 +220,10 @@ export const DashboardCommandCenter = ({
       <div className="relative mt-3 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-1/90 px-4 py-3 text-sm text-text-secondary sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <CheckCircle className="h-4 w-4 text-success" />
-          Queue updates stream into your dashboard as workers progress.
+          Progress updates in real time.
         </div>
         <Button asChild size="sm" variant="secondary">
-          <Link to="/mirrors">View all mirrors</Link>
+          <Link to="/mirrors">View all downloads</Link>
         </Button>
       </div>
     </section>

@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Copy,
   ExternalLink,
-  Loader2,
   Search,
 } from "lucide-react";
 import {
@@ -33,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { useDebounce } from "@/hooks/useDebounce";
 import { humanFileSize, timeAgo } from "@/lib/utils";
@@ -65,10 +65,98 @@ const EmptyState = () => (
   <Card className="flex min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
     <Search className="h-8 w-8 text-text-tertiary" />
     <div>
-      <p className="font-medium text-foreground">No mirrors found</p>
+      <p className="font-medium text-foreground">No downloads found</p>
       <p className="text-sm text-text-secondary">Try another search or status filter.</p>
     </div>
   </Card>
+);
+
+const MobileMirrorCardSkeleton = () => (
+  <Card className="p-4">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-5 w-4/5" />
+        <div className="mt-3 flex gap-2">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+      <Skeleton className="h-7 w-24 rounded-full" />
+    </div>
+    <Skeleton className="mt-5 h-2 w-full rounded-full" />
+    <Skeleton className="mt-3 h-3 w-12" />
+    <div className="mt-5 flex gap-2">
+      <Skeleton className="h-9 flex-1 rounded-md" />
+      <Skeleton className="h-9 w-9 rounded-md" />
+    </div>
+  </Card>
+);
+
+const MirrorsTableSkeleton = ({ rows }: { rows: number }) => (
+  <Card className="hidden overflow-hidden p-0 md:block">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead>Progress</TableHead>
+          <TableHead>Size</TableHead>
+          <TableHead>Created</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: rows }, (_, item) => (
+          <TableRow key={item}>
+            <TableCell className="max-w-[360px]">
+              <Skeleton className="h-5 w-4/5" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-7 w-24 rounded-full" />
+            </TableCell>
+            <TableCell className="w-44">
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="mt-3 h-3 w-12" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-20" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-24" />
+            </TableCell>
+            <TableCell>
+              <div className="flex justify-end gap-2">
+                <Skeleton className="h-9 w-9 rounded-md" />
+                <Skeleton className="h-9 w-9 rounded-md" />
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </Card>
+);
+
+const MirrorsLoadingState = ({ rows }: { rows: number }) => (
+  <>
+    <MirrorsTableSkeleton rows={rows} />
+    <div className="grid gap-3 md:hidden">
+      {Array.from({ length: Math.min(rows, 4) }, (_, item) => (
+        <MobileMirrorCardSkeleton key={item} />
+      ))}
+    </div>
+    <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-16" />
+      </div>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-10 w-24 rounded-md" />
+        <Skeleton className="h-10 w-10 rounded-md" />
+        <Skeleton className="h-10 w-10 rounded-md" />
+      </div>
+    </Card>
+  </>
 );
 
 const MobileMirrorCard = ({
@@ -88,7 +176,7 @@ const MobileMirrorCard = ({
             className="block truncate font-semibold text-foreground"
             title={mirror.name}
           >
-            {mirror.name || "Untitled mirror"}
+            {mirror.name || "Untitled download"}
           </Link>
           <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-secondary">
             <span className="font-mono">{humanFileSize(mirror.size_bytes)}</span>
@@ -168,7 +256,7 @@ export const Mirrors = () => {
     await navigator.clipboard.writeText(shareUrl);
     toast({
       title: "Link copied",
-      description: "The Google Drive link has been copied.",
+      description: "Link copied to clipboard.",
     });
   };
 
@@ -176,10 +264,10 @@ export const Mirrors = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
-          Mirrors
+          Downloads
         </h1>
         <p className="text-text-secondary">
-          Search, filter, and inspect every mirror job in your workspace.
+          Find and manage all your downloads.
         </p>
       </div>
 
@@ -193,7 +281,7 @@ export const Mirrors = () => {
                 setCurrentPage(1);
                 setSearchQuery(event.target.value);
               }}
-              placeholder="Search mirrors..."
+              placeholder="Search downloads..."
               className="pl-9"
             />
           </div>
@@ -237,14 +325,12 @@ export const Mirrors = () => {
       </Card>
 
       {isLoading && (
-        <Card className="flex min-h-64 items-center justify-center p-8">
-          <Loader2 className="h-6 w-6 animate-spin text-text-secondary" />
-        </Card>
+        <MirrorsLoadingState rows={Math.min(itemsPerPage, 8)} />
       )}
 
       {isError && (
         <Card className="border-error/30 bg-error-muted p-6 text-error">
-          Failed to load mirrors.
+          Couldn't load your downloads. Please try again.
         </Card>
       )}
 
@@ -275,7 +361,7 @@ export const Mirrors = () => {
                           className="block truncate font-medium text-foreground hover:text-primary"
                           title={mirror.name}
                         >
-                          {mirror.name || "Untitled mirror"}
+                          {mirror.name || "Untitled download"}
                         </Link>
                       </TableCell>
                       <TableCell>
@@ -336,7 +422,7 @@ export const Mirrors = () => {
             <div className="flex items-center gap-2 text-sm text-text-secondary">
               <span>Page {currentPage} of {totalPages}</span>
               <span>•</span>
-              <span>{mirrors.data.total_count} mirrors</span>
+              <span>{mirrors.data.total_count} downloads</span>
             </div>
 
             <div className="flex items-center gap-2">

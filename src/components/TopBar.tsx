@@ -5,19 +5,19 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const getPageTitle = (pathname: string) => {
-  if (pathname.startsWith("/mirrors/")) return "Mirror details";
-  if (pathname.startsWith("/mirrors")) return "Mirrors";
+  if (pathname.startsWith("/mirrors/")) return "Download details";
+  if (pathname.startsWith("/mirrors")) return "Downloads";
   if (pathname.startsWith("/profile")) return "Profile";
   if (pathname.startsWith("/settings")) return "Settings";
   return "Dashboard";
 };
 
 const getBreadcrumb = (pathname: string) => {
-  if (pathname.startsWith("/mirrors/")) return ["Mirrors", "Details"];
-  if (pathname.startsWith("/mirrors")) return ["Workspace", "Mirrors"];
+  if (pathname.startsWith("/mirrors/")) return ["Downloads", "Details"];
+  if (pathname.startsWith("/mirrors")) return ["Downloads", "All"];
   if (pathname.startsWith("/profile")) return ["Account", "Profile"];
-  if (pathname.startsWith("/settings")) return ["Workspace", "Settings"];
-  return ["Workspace", "Dashboard"];
+  if (pathname.startsWith("/settings")) return ["Account", "Settings"];
+  return ["Home", "Dashboard"];
 };
 
 export const TopBar = () => {
@@ -50,7 +50,7 @@ export const TopBar = () => {
           <Button asChild size="sm">
             <Link to="/dashboard#create-mirror">
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">New Mirror</span>
+              <span className="hidden sm:inline">New download</span>
             </Link>
           </Button>
         </div>

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const items = [
   { label: "Dashboard", route: "/dashboard", icon: LayoutDashboard },
-  { label: "Mirrors", route: "/mirrors", icon: Download },
+  { label: "Downloads", route: "/mirrors", icon: Download },
 ];
 
 export const BottomNav = () => {
@@ -38,7 +38,7 @@ export const BottomNav = () => {
           type="button"
           onClick={() => navigate("/dashboard#create-mirror")}
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-lift transition-smooth active:scale-95"
-          aria-label="Create mirror"
+          aria-label="Create download"
         >
           <Plus className="h-5 w-5" />
         </button>

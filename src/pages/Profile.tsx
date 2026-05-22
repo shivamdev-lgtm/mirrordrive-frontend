@@ -21,7 +21,7 @@ export const Profile = () => {
           Profile
         </h1>
         <p className="mt-2 text-text-secondary">
-          Your authenticated MirrorDrive identity and workspace account details.
+          Your MirrorDrive account details.
         </p>
       </div>
 
@@ -53,8 +53,8 @@ export const Profile = () => {
           <CardContent className="grid gap-4 pt-5 md:grid-cols-2">
             <ProfileRow label="Display name" value={user?.name} />
             <ProfileRow label="Email" value={user?.email} />
-            <ProfileRow label="Auth provider" value={user?.sub?.split("|")[0]} />
-            <ProfileRow label="Auth0 subject" value={user?.sub} />
+            <ProfileRow label="Sign-in provider" value={user?.sub?.split("|")[0]} />
+            <ProfileRow label="Account ID" value={user?.sub} />
           </CardContent>
         </Card>
       </div>
@@ -64,16 +64,14 @@ export const Profile = () => {
           <Mail className="mb-4 h-5 w-5 text-primary" />
           <h2 className="font-semibold">Support identity</h2>
           <p className="mt-2 text-sm text-text-secondary">
-            Share your email or Auth0 subject when asking support to inspect a
-            workspace issue.
+            Share your email when asking support to inspect a download issue.
           </p>
         </Card>
         <Card className="p-5">
           <ShieldCheck className="mb-4 h-5 w-5 text-success" />
-          <h2 className="font-semibold">Workspace scoped</h2>
+          <h2 className="font-semibold">Private to your account</h2>
           <p className="mt-2 text-sm text-text-secondary">
-            Mirror jobs and Drive delivery links are tied to this authenticated
-            user record.
+            Downloads and Drive links are tied to your signed-in account.
           </p>
         </Card>
       </div>

@@ -18,6 +18,7 @@ import { ProductConsolePreview } from "@/components/landing/ProductConsolePrevie
 import { WorkflowPipeline } from "@/components/landing/WorkflowPipeline";
 import { CapabilityMatrix } from "@/components/landing/CapabilityMatrix";
 import { UseCaseGrid } from "@/components/landing/UseCaseGrid";
+import { SocialProofWall } from "@/components/landing/SocialProofWall";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +29,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CircularSpinner } from "@/components/ui/circular-progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateSubscription } from "@/api/useCreateSubscription";
 import { useGetPlans } from "@/api/useGetPlans";
@@ -36,29 +38,54 @@ import darkLogo from "@/assets/Dark_Mode.png";
 import lightLogo from "@/assets/Light_Mode.png";
 
 const heroBadges = [
-  "URL, torrent, and media intake",
-  "Live worker progress",
+  "Links, torrents & videos",
+  "Real-time progress",
   "Google Drive delivery",
-  "Archive controls",
+  "Zip & extract options",
 ];
 
 const workspaceSignals = [
   {
     icon: LockKeyhole,
-    title: "Authenticated access",
-    description: "Auth0 protects each workspace session before mirror history loads.",
+    title: "Private & secure",
+    description:
+      "Your account is secured with industry-standard login. Only you can see your downloads.",
   },
   {
     icon: ShieldCheck,
-    title: "User-scoped records",
-    description: "Mirror history, active jobs, and final links stay tied to the local user record.",
+    title: "Your data stays yours",
+    description:
+      "Download history, active transfers, and Drive links are tied to your account only.",
   },
   {
     icon: Cloud,
-    title: "Drive handoff",
-    description: "Completed jobs surface their destination links from the mirror detail view.",
+    title: "Google Drive delivery",
+    description:
+      "When a download finishes, your Google Drive link appears on the details page.",
   },
 ];
+
+const PlanCardSkeleton = () => (
+  <Card className="relative flex min-h-80 flex-col overflow-hidden p-0">
+    <div className="absolute inset-x-0 top-0 h-1 bg-primary/30" />
+    <CardHeader>
+      <Skeleton className="h-6 w-32" />
+      <Skeleton className="mt-3 h-4 w-44" />
+    </CardHeader>
+    <CardContent className="flex flex-1 flex-col gap-5">
+      <Skeleton className="h-11 w-36" />
+      <div className="space-y-3">
+        {[0, 1, 2, 3].map((item) => (
+          <div key={item} className="flex items-start gap-2">
+            <Skeleton className="mt-0.5 h-4 w-4 rounded-full" />
+            <Skeleton className="h-4 flex-1" />
+          </div>
+        ))}
+      </div>
+      <Skeleton className="mt-auto h-10 w-full rounded-md" />
+    </CardContent>
+  </Card>
+);
 
 export const Index = () => {
   const { data: plansData, isLoading: isPlansLoading } = useGetPlans();
@@ -115,7 +142,7 @@ export const Index = () => {
         handler: () => {
           toast({
             title: "Subscription active",
-            description: "Your MirrorDrive workspace is ready.",
+            description: "Your MirrorDrive account is ready.",
           });
           navigate("/dashboard");
         },
@@ -152,7 +179,7 @@ export const Index = () => {
           <div className="container relative mx-auto px-4 pb-16 pt-14 sm:px-6 lg:pb-20 lg:pt-16">
             <div className="mx-auto max-w-5xl text-center">
               <Badge className="mb-6 bg-primary/15 text-primary">
-                Enterprise-grade cloud mirroring
+                Cloud downloads, delivered to your Drive
               </Badge>
               <h1
                 className="mx-auto flex max-w-4xl justify-center"
@@ -172,14 +199,13 @@ export const Index = () => {
                 />
               </h1>
               <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-text-secondary sm:text-xl">
-                Move remote files, torrents, and media links into Google Drive
-                through a workspace that looks and behaves like a real transfer
-                operations console.
+                Download files, torrents, and videos straight to your Google
+                Drive with live progress tracking.
               </p>
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Button size="lg" onClick={startPrimaryFlow}>
-                  Start mirroring
+                  Start downloading
                   <ArrowRight className="h-4 w-4" />
                 </Button>
                 <Button asChild size="lg" variant="secondary">
@@ -217,15 +243,14 @@ export const Index = () => {
             <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-center">
               <div>
                 <p className="mb-3 text-sm font-semibold text-primary">
-                  Workspace controls
+                  Security & privacy
                 </p>
                 <h2 className="text-3xl font-semibold sm:text-4xl">
-                  Serious enough for private work, honest about what it does.
+                  Built for privacy. Transparent about every step.
                 </h2>
                 <p className="mt-4 text-text-secondary">
-                  MirrorDrive should earn trust through clear account boundaries,
-                  durable history, and visible delivery state instead of vague
-                  security claims.
+                  Your files, your account, your history. We show you exactly
+                  what's happening at every stage.
                 </p>
               </div>
 
@@ -254,22 +279,21 @@ export const Index = () => {
         <section id="pricing" className="container mx-auto px-4 py-16 sm:px-6">
           <div className="mb-8 grid gap-4 lg:grid-cols-[0.7fr_1.3fr] lg:items-end">
             <div>
-              <p className="mb-3 text-sm font-semibold text-primary">Plans</p>
+              <p className="mb-3 text-sm font-semibold text-primary">Pricing</p>
               <h2 className="text-3xl font-semibold sm:text-4xl">
-                Start with available bandwidth, scale from the plan catalog.
+                Simple pricing. Pick a plan that fits.
               </h2>
             </div>
             <p className="max-w-2xl text-text-secondary lg:ml-auto">
-              Pricing is rendered from the active plan catalog. If only a free
-              tier is available, higher-volume conversations stay routed through
-              support instead of showing invented prices.
+              Choose a plan based on how much you need to download each month.
+              Need more? Contact us.
             </p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {isPlansLoading &&
               [0, 1].map((item) => (
-                <Card key={item} className="h-80 animate-pulse bg-surface-2" />
+                <PlanCardSkeleton key={item} />
               ))}
 
             {!isPlansLoading &&
@@ -289,7 +313,7 @@ export const Index = () => {
                   <CardHeader>
                     <CardTitle>{plan.label}</CardTitle>
                     <CardDescription>
-                      {plan.bandwidth_limit}GB monthly bandwidth
+                      {plan.bandwidth_limit} GB per month
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="flex flex-1 flex-col gap-5">
@@ -335,18 +359,18 @@ export const Index = () => {
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary">
                     <RadioTower className="h-5 w-5" />
                   </div>
-                  <CardTitle>Higher volume</CardTitle>
+                  <CardTitle>Need more?</CardTitle>
                   <CardDescription>
-                    For bigger transfer workloads, use this contact path until
-                    additional paid tiers are published.
+                    For larger download needs, reach out and we'll set up a
+                    custom plan.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="relative flex flex-col gap-5">
                   <div className="space-y-3 text-sm text-text-secondary">
                     {[
-                      "Custom bandwidth needs",
-                      "Workspace rollout planning",
-                      "Drive delivery workflow review",
+                      "Custom download limits",
+                      "Team setup assistance",
+                      "Google Drive setup help",
                     ].map((item) => (
                       <div key={item} className="flex items-start gap-2">
                         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -364,6 +388,8 @@ export const Index = () => {
             )}
           </div>
         </section>
+
+        <SocialProofWall />
       </main>
 
       <Footer />
