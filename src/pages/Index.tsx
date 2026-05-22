@@ -32,6 +32,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useCreateSubscription } from "@/api/useCreateSubscription";
 import { useGetPlans } from "@/api/useGetPlans";
 import { Plan } from "@/models/Plan";
+import darkLogo from "@/assets/Dark_Mode.png";
+import lightLogo from "@/assets/Light_Mode.png";
 
 const heroBadges = [
   "URL, torrent, and media intake",
@@ -152,8 +154,22 @@ export const Index = () => {
               <Badge className="mb-6 bg-primary/15 text-primary">
                 Enterprise-grade cloud mirroring
               </Badge>
-              <h1 className="mx-auto max-w-4xl text-balance text-5xl font-bold leading-tight sm:text-6xl lg:text-7xl">
-                MirrorDrive
+              <h1
+                className="mx-auto flex max-w-4xl justify-center"
+                aria-label="MirrorDrive"
+              >
+                <img
+                  src={darkLogo}
+                  alt=""
+                  aria-hidden="true"
+                  className="block h-auto w-full max-w-[22rem] drop-shadow-[0_18px_42px_hsl(var(--primary)/0.12)] dark:hidden sm:max-w-[32rem] lg:max-w-[38rem]"
+                />
+                <img
+                  src={lightLogo}
+                  alt=""
+                  aria-hidden="true"
+                  className="hidden h-auto w-full max-w-[22rem] drop-shadow-[0_18px_42px_hsl(var(--primary)/0.18)] dark:block sm:max-w-[32rem] lg:max-w-[38rem]"
+                />
               </h1>
               <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-text-secondary sm:text-xl">
                 Move remote files, torrents, and media links into Google Drive
