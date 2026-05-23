@@ -13,6 +13,14 @@ export const BottomNav = () => {
   const navigate = useNavigate();
   const { user } = useAuth0();
 
+  const handleCreateDownload = () => {
+    navigate("/dashboard#create-mirror");
+
+    window.setTimeout(() => {
+      window.dispatchEvent(new Event("mirrordrive:focus-create-mirror"));
+    }, 160);
+  };
+
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border-subtle bg-surface-2/95 px-3 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-2 backdrop-blur lg:hidden">
       <div className="mx-auto grid max-w-md grid-cols-4 items-end gap-1">
@@ -36,7 +44,7 @@ export const BottomNav = () => {
 
         <button
           type="button"
-          onClick={() => navigate("/dashboard#create-mirror")}
+          onClick={handleCreateDownload}
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-lift transition-smooth active:scale-95"
           aria-label="Create download"
         >

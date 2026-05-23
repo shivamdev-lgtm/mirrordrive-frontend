@@ -41,7 +41,7 @@ export const Sidebar = () => {
   return (
     <aside
       className={cn(
-        "hidden h-svh min-h-0 shrink-0 overflow-hidden border-r border-border-subtle bg-surface-1 transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:flex lg:flex-col",
+        "hidden h-svh min-h-0 shrink-0 overflow-hidden border-r border-border-subtle bg-surface-1 transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:flex lg:flex-col lg:self-start",
         collapsed ? "w-16" : "w-60"
       )}
     >

@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const ShellSkeleton = () => (
-  <div className="min-h-svh bg-background">
-    <div className="flex">
+  <div className="min-h-svh overflow-x-clip bg-background">
+    <div className="flex min-w-0">
       <div className="hidden min-h-svh w-60 border-r border-border-subtle bg-surface-1 lg:block" />
-      <main className="flex min-h-svh flex-1 flex-col">
+      <main className="flex min-h-svh min-w-0 flex-1 flex-col">
         <div className="h-16 border-b border-border-subtle bg-surface-0" />
-        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+        <div className="min-w-0 space-y-6 p-4 sm:p-6 lg:p-8">
           <Skeleton className="h-9 w-56 rounded-lg" />
           <div className="grid gap-4 md:grid-cols-3">
             <Skeleton className="h-28 rounded-xl" />
@@ -79,15 +79,15 @@ export const AppShell = () => {
   }
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
-      <div className="flex min-h-svh">
+    <div className="min-h-svh overflow-x-clip bg-background text-foreground">
+      <div className="flex min-h-svh min-w-0 overflow-x-clip">
         <Sidebar />
-        <main className="flex min-h-svh flex-1 flex-col pb-24 lg:pb-0">
+        <main className="flex min-h-svh min-w-0 flex-1 flex-col overflow-x-clip pb-24 lg:pb-0">
           <TopBar />
-          <div className="flex-1 px-4 py-5 sm:px-6 lg:px-8">
+          <div className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8">
             <div
               key={pathname}
-              className="mx-auto w-full max-w-[1400px] page-transition"
+              className="mx-auto w-full max-w-[1400px] min-w-0 page-transition"
             >
               <Outlet />
             </div>

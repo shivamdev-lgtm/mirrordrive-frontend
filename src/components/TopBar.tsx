@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
@@ -22,8 +22,24 @@ const getBreadcrumb = (pathname: string) => {
 
 export const TopBar = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const title = getPageTitle(pathname);
   const breadcrumb = getBreadcrumb(pathname);
+
+  const handleNewDownload = () => {
+    navigate("/dashboard#create-mirror", {
+      replace:
+        pathname === "/dashboard" && window.location.hash === "#create-mirror",
+    });
+
+    document
+      .getElementById("create-mirror")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    window.setTimeout(() => {
+      window.dispatchEvent(new Event("mirrordrive:focus-create-mirror"));
+    }, 160);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface-0/90 backdrop-blur">
@@ -47,11 +63,9 @@ export const TopBar = () => {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button asChild size="sm">
-            <Link to="/dashboard#create-mirror">
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">New download</span>
-            </Link>
+          <Button type="button" size="sm" onClick={handleNewDownload}>
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">New download</span>
           </Button>
         </div>
       </div>

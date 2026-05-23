@@ -47,16 +47,6 @@ export const Dashboard = () => {
     liveMirrorQueryOptions
   );
 
-  const recentMirrors = useGetUserMirrors(
-    {
-      page: 1,
-      limit: 5,
-      order_by: GetMirrorsOrderByField.CreatedAt,
-      order: "desc",
-    },
-    liveMirrorQueryOptions
-  );
-
   const deliveryMirrors = useGetUserMirrors(
     {
       status: terminalMirrorStatuses,
@@ -71,18 +61,16 @@ export const Dashboard = () => {
   const isConsoleLoading =
     activeMirrors.isLoading ||
     completedMirrors.isLoading ||
-    recentMirrors.isLoading ||
     deliveryMirrors.isLoading;
 
   const activeRows = activeMirrors.data?.data.mirrors ?? [];
   const completedRows = completedMirrors.data?.data.mirrors ?? [];
-  const recentRows = recentMirrors.data?.data.mirrors ?? [];
   const deliveryRows = deliveryMirrors.data?.data.mirrors ?? [];
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start">
-        <div className="space-y-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-stretch">
+        <div className="flex min-w-0 flex-col gap-6 xl:h-full">
           <div className="flex flex-col gap-2">
             <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
               Your Downloads
@@ -93,12 +81,13 @@ export const Dashboard = () => {
           </div>
 
           <DashboardCommandCenter
+            className="xl:flex-1"
             activeMirrors={activeRows}
             isLoading={activeMirrors.isLoading}
           />
         </div>
 
-        <div className="xl:sticky xl:top-24">
+        <div className="xl:sticky xl:top-24 xl:self-start">
           <MirrorForm />
         </div>
       </div>
@@ -109,7 +98,6 @@ export const Dashboard = () => {
         reviewCount={reviewMirrors.data?.data.total_count}
         activeMirrors={activeRows}
         completedMirrors={completedRows}
-        recentMirrors={recentRows}
         deliveryMirrors={deliveryRows}
         isLoading={isConsoleLoading}
       />

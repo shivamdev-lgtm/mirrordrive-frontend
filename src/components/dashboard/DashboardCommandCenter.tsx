@@ -2,11 +2,8 @@ import {
   Archive,
   CheckCircle,
   Clock3,
-  Cloud,
   DatabaseZap,
   Download,
-  Link2,
-  ShieldCheck,
   UploadCloud,
   type LucideIcon,
 } from "lucide-react";
@@ -78,12 +75,6 @@ const getMirrorSource = (mirror: Mirror) => {
   return mirror.upload_url ? "Uploading to Drive" : "Direct link";
 };
 
-const handoffItems = [
-  { label: "Destination", value: "Google Drive", icon: Cloud },
-  { label: "Privacy", value: "Only you can see your files", icon: ShieldCheck },
-  { label: "Final link", value: "Ready on completion", icon: Link2 },
-];
-
 const CommandCenterMirrorSkeleton = () => (
   <div className="rounded-2xl border border-border-subtle bg-surface-2 p-4">
     <div className="mb-4 flex items-start gap-3">
@@ -105,18 +96,25 @@ const CommandCenterMirrorSkeleton = () => (
 );
 
 export const DashboardCommandCenter = ({
+  className,
   activeMirrors,
   isLoading,
 }: {
+  className?: string;
   activeMirrors: Mirror[];
   isLoading: boolean;
 }) => {
   const visibleMirrors = activeMirrors.slice(0, 3);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface-2/90 p-4 shadow-soft enterprise-ring">
+    <section
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface-2/90 p-4 shadow-soft enterprise-ring",
+        className,
+      )}
+    >
       <div className="absolute inset-0 bg-dot-pattern opacity-25 masked-fade" />
-      <div className="relative rounded-2xl border border-border-subtle bg-surface-1/90 p-4">
+      <div className="relative flex flex-1 flex-col rounded-2xl border border-border-subtle bg-surface-1/90 p-4">
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <Badge className="mb-3 bg-primary/15 text-primary">
@@ -199,21 +197,6 @@ export const DashboardCommandCenter = ({
                 </Link>
               );
             })}
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {handoffItems.map((item) => (
-            <div
-              key={item.label}
-              className="rounded-2xl border border-border-subtle bg-surface-2 p-3"
-            >
-              <item.icon className="mb-3 h-4 w-4 text-primary" />
-              <p className="text-xs text-text-tertiary">{item.label}</p>
-              <p className="mt-1 text-sm font-semibold leading-5">
-                {item.value}
-              </p>
-            </div>
-          ))}
         </div>
       </div>
 

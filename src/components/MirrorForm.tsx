@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -44,6 +44,7 @@ export const MirrorForm = () => {
   const { mutateAsync } = useEnqueueMirrorMutation();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const urlInputRef = useRef<HTMLInputElement | null>(null);
   const [isDialogueOpen, setIsDialogueOpen] = useState(false);
 
   const form = useForm<FormValues>({
@@ -59,6 +60,37 @@ export const MirrorForm = () => {
 
   const selectedFile = form.watch("file");
   const mirrorType = form.watch("mirrorType");
+
+  useEffect(() => {
+    const focusCreateMirrorField = () => {
+      if (window.location.hash !== "#create-mirror") return;
+
+      window.setTimeout(() => {
+        document
+          .getElementById("create-mirror")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        const input = urlInputRef.current;
+        if (!input || input.disabled) return;
+        input.focus({ preventScroll: true });
+      }, 140);
+    };
+
+    focusCreateMirrorField();
+    window.addEventListener("hashchange", focusCreateMirrorField);
+    window.addEventListener(
+      "mirrordrive:focus-create-mirror",
+      focusCreateMirrorField,
+    );
+
+    return () => {
+      window.removeEventListener("hashchange", focusCreateMirrorField);
+      window.removeEventListener(
+        "mirrordrive:focus-create-mirror",
+        focusCreateMirrorField,
+      );
+    };
+  }, []);
 
   const onFormSubmit = async (values: FormValues) => {
     try {
@@ -130,6 +162,10 @@ export const MirrorForm = () => {
                       placeholder="Paste any download link here"
                       {...field}
                       value={selectedFile ? selectedFile.name : field.value}
+                      ref={(node) => {
+                        field.ref(node);
+                        urlInputRef.current = node;
+                      }}
                       className="pl-9"
                     />
                   </div>
