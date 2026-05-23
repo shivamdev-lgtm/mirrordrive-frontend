@@ -129,19 +129,19 @@ export const DashboardCommandCenter = ({
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="flex flex-1 flex-col gap-3">
           {isLoading &&
             [0, 1, 2].map((item) => (
               <CommandCenterMirrorSkeleton key={item} />
             ))}
 
           {!isLoading && visibleMirrors.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-border-default bg-surface-2 p-5">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-surface-3 text-text-secondary">
+            <div className="flex min-h-56 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border-default bg-surface-2 p-8 text-center">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-surface-3 text-text-secondary">
                 <Clock3 className="h-5 w-5" />
               </div>
               <h3 className="font-semibold">No active downloads</h3>
-              <p className="mt-2 text-sm text-text-secondary">
+              <p className="mt-2 max-w-sm text-sm text-text-secondary">
                 Start a download and track it here in real time.
               </p>
             </div>
@@ -196,13 +196,6 @@ export const DashboardCommandCenter = ({
                 </Link>
               );
             })}
-        </div>
-      </div>
-
-      <div className="relative mt-3 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-1/90 px-4 py-3 text-sm text-text-secondary sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <CheckCircle className="h-4 w-4 text-success" />
-          Progress updates in real time.
         </div>
       </div>
     </section>

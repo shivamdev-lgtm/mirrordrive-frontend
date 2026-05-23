@@ -130,16 +130,16 @@ export const DashboardOperationsSurface = ({
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="max-w-3xl">
               <Cloud className="mb-5 h-6 w-6 text-primary" />
-              <h3 className="text-lg font-semibold">Google Drive uploads</h3>
+              <h3 className="text-lg font-semibold">Recent Mirrors</h3>
               <p className="mt-2 text-sm text-text-secondary">
                 Newest completed and attention-needed downloads stay here, with
                 Drive links surfaced as soon as they are ready.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-text-secondary">
-                Latest 8
-              </span>
+              <Button asChild size="sm" variant="secondary">
+                <Link to="/mirrors">View all downloads</Link>
+              </Button>
             </div>
           </div>
 
@@ -222,12 +222,6 @@ export const DashboardOperationsSurface = ({
                 </div>
               </div>
             )}
-
-            <div className="flex justify-end pt-1">
-              <Button asChild size="sm" variant="secondary">
-                <Link to="/mirrors">View all downloads</Link>
-              </Button>
-            </div>
           </div>
         </div>
       </div>

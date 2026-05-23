@@ -164,7 +164,8 @@ export const MirrorDetails = () => {
   const getToken = useAuth0Token();
   const [mirror, setMirror] = useState<Mirror | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedDriveLink, setCopiedDriveLink] = useState(false);
+  const [copiedDownloadLink, setCopiedDownloadLink] = useState(false);
 
   const {
     data: mirrorFiles,
@@ -273,8 +274,15 @@ export const MirrorDetails = () => {
   const handleCopyLink = async () => {
     if (!mirror?.upload_url) return;
     await navigator.clipboard.writeText(mirror.upload_url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopiedDriveLink(true);
+    setTimeout(() => setCopiedDriveLink(false), 2000);
+  };
+
+  const handleCopyDownloadLink = async () => {
+    if (!mirror?.url) return;
+    await navigator.clipboard.writeText(mirror.url);
+    setCopiedDownloadLink(true);
+    setTimeout(() => setCopiedDownloadLink(false), 2000);
   };
 
   return (
@@ -294,7 +302,7 @@ export const MirrorDetails = () => {
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={handleCopyLink}>
               <Copy className="h-4 w-4" />
-              {copied ? "Copied" : "Copy link"}
+              {copiedDriveLink ? "Copied" : "Copy link"}
             </Button>
             <Button asChild size="sm">
               <a href={mirror.upload_url} target="_blank" rel="noopener noreferrer">
@@ -476,7 +484,20 @@ export const MirrorDetails = () => {
             </Card>
 
             <Card className="p-5">
-              <h2 className="mb-3 text-lg font-semibold">Download link</h2>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold">Download link</h2>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCopyDownloadLink}
+                  disabled={!mirror.url}
+                  className="shrink-0"
+                >
+                  <Copy className="h-4 w-4" />
+                  {copiedDownloadLink ? "Copied" : "Copy"}
+                </Button>
+              </div>
               <p className="break-all font-mono text-xs leading-5 text-text-secondary">
                 {mirror.url || "No link provided"}
               </p>
