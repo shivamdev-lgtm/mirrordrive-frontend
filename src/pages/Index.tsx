@@ -409,10 +409,17 @@ export const Index = () => {
                     ))}
                   </div>
 
-                  <div className="flex flex-col gap-3 lg:min-w-44 lg:items-end">
-                    <div className="flex items-center gap-2 text-xs font-medium text-text-tertiary">
-                      <Sparkles className="h-4 w-4 text-primary" />
-                      Custom quote
+                  <div className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface-1/85 p-4 sm:flex-row sm:items-center sm:justify-between lg:min-w-56 lg:flex-col lg:items-stretch lg:border-y-0 lg:border-l lg:border-r-0 lg:bg-transparent lg:py-1 lg:pl-6 lg:pr-0">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold">Custom quote</p>
+                        <p className="mt-1 text-xs leading-5 text-text-secondary">
+                          We'll shape a plan around your usage.
+                        </p>
+                      </div>
                     </div>
                     <Button asChild className="w-full lg:w-auto">
                       <a href="mailto:support@mirrordrive.xyz">
