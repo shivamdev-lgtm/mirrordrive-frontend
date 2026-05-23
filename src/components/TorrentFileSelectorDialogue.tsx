@@ -14,20 +14,21 @@ import { useGetTorrentFilesQuery } from "@/api/useGetTorrentFilesQuery";
 import { buildFileTree } from "@/lib/utils";
 import { useGetMagnetInfoQuery } from "@/api/useGetTorrentInfo";
 import { FileTree } from "./FileTree";
+import type { Control, FieldValues, Path } from "react-hook-form";
 
-type TorrentInputProps = {
+type TorrentInputProps<TFieldValues extends FieldValues> = {
   torrent: string | File;
   isDialogueOpen: boolean;
   toggleDialogue: () => void;
-  formControl: any;
+  formControl: Control<TFieldValues>;
 };
 
-export const TorrentFileSelectorDialogue = ({
+export const TorrentFileSelectorDialogue = <TFieldValues extends FieldValues,>({
   torrent,
   isDialogueOpen,
   toggleDialogue,
   formControl,
-}: TorrentInputProps) => {
+}: TorrentInputProps<TFieldValues>) => {
   const { toast } = useToast();
 
   const {
@@ -74,7 +75,7 @@ export const TorrentFileSelectorDialogue = ({
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="glass-subtle w-full flex items-center gap-2"
+          className="w-full justify-start"
           disabled={
             isLoadingTorrentInfo ||
             isErrorTorrentInfo ||
@@ -82,26 +83,32 @@ export const TorrentFileSelectorDialogue = ({
           }
         >
           <File className="h-4 w-4" />
-          {isLoadingTorrentInfo && "Loading Files..."}
+          {isLoadingTorrentInfo && "Loading files..."}
           {!isLoadingTorrentInfo &&
             !isErrorTorrentInfo &&
             torrentInfo?.files?.length &&
-            `Select Torrent Files (${torrentInfo?.files?.length} available)`}
+            `Choose torrent files (${torrentInfo?.files?.length} available)`}
           {!isLoadingTorrentInfo &&
             !isErrorTorrentInfo &&
             !torrentInfo?.files?.length &&
             "File selection not available on this torrent"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="glass max-h-[80vh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle>Select Torrent Files</DialogTitle>
+          <DialogTitle>Choose torrent files</DialogTitle>
         </DialogHeader>
         <FormField
           control={formControl}
-          name="selectedFiles"
+          name={"selectedFiles" as Path<TFieldValues>}
           render={({ field }) => {
             const tree = buildFileTree(torrentInfo?.files ?? []);
+            const selectedField = {
+              value: Array.isArray(field.value)
+                ? (field.value as number[])
+                : [],
+              onChange: field.onChange,
+            };
 
             return (
               <FormItem className="space-y-3">
@@ -110,9 +117,13 @@ export const TorrentFileSelectorDialogue = ({
                     No files available.
                   </p>
                 ) : (
-                  <div className="space-y-2 max-h-96 overflow-y-auto pr-2">
+                  <div className="max-h-96 space-y-1 overflow-y-auto rounded-xl border border-border-subtle bg-surface-1 p-2">
                     {Object.values(tree.children ?? {}).map((node) => (
-                      <FileTree key={node.name} node={node} field={field} />
+                      <FileTree
+                        key={node.name}
+                        node={node}
+                        field={selectedField}
+                      />
                     ))}
                   </div>
                 )}

@@ -1,76 +1,172 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { Header } from "../components/Header";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { fetchEventSource } from "@microsoft/fetch-event-source";
 import {
   ArrowLeft,
-  Download,
-  Share2,
-  Copy,
-  Trash2,
-  FileText,
-  Film,
-  Music,
-  Archive,
   Calendar,
-  HardDrive,
+  Copy,
+  Download,
+  FileText,
   Globe,
-  Settings,
-  PauseCircle,
+  HardDrive,
+  Link as LinkIcon,
   RefreshCw,
+  Settings,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import heroBackground from "../assets/hero-bg.jpg";
-import { fetchEventSource } from "@microsoft/fetch-event-source";
-import { Mirror, PostDownloadTask, TaskStatus } from "@/models/Mirror";
-import { humanFileSize, timeAgo } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
 import { useAuth0Token } from "@/hooks/useAuth0Token";
+import { useToast } from "@/hooks/use-toast";
 import { useGetMirrorFiles } from "@/api/useGetMirrorFiles";
 import { FileTree } from "@/components/FileTree";
-import { CircularSpinner } from "@/components/ui/circular-progress";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useMirrorItemsToFileNodes } from "@/hooks/useMirrorItemToFileNode";
+import { Mirror, PostDownloadTask, TaskStatus } from "@/models/Mirror";
+import { humanFileSize, timeAgo } from "@/lib/utils";
+import {
+  formatStatus,
+  getProgressPercent,
+  getStatusBadgeClass,
+  getStatusTextClass,
+  isActiveMirror,
+} from "@/lib/status";
 
-const getTypeIcon = (type: string) => {
-  switch (type) {
-    case "video":
-      return <Film className="h-5 w-5" />;
-    case "audio":
-      return <Music className="h-5 w-5" />;
-    case "document":
-      return <FileText className="h-5 w-5" />;
-    case "archive":
-      return <Archive className="h-5 w-5" />;
-    default:
-      return <FileText className="h-5 w-5" />;
-  }
-};
+const DetailRow = ({
+  icon: Icon,
+  label,
+  value,
+  mono = false,
+}: {
+  icon: typeof HardDrive;
+  label: string;
+  value: string;
+  mono?: boolean;
+}) => (
+  <div className="flex items-start justify-between gap-4">
+    <div className="flex items-center gap-2 text-sm text-text-secondary">
+      <Icon className="h-4 w-4" />
+      <span>{label}</span>
+    </div>
+    <span
+      className={`max-w-[55%] truncate text-right text-sm text-foreground ${
+        mono ? "font-mono tabular" : ""
+      }`}
+      title={value}
+    >
+      {value}
+    </span>
+  </div>
+);
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "completed":
-      return "text-success";
-    case "downloading":
-      return "text-info";
-    case "failed":
-      return "text-destructive";
-    case "queued":
-      return "text-warning";
-    default:
-      return "text-muted-foreground";
-  }
-};
+const DetailRowSkeleton = () => (
+  <div className="flex items-center justify-between gap-4">
+    <div className="flex items-center gap-2">
+      <Skeleton className="h-4 w-4 rounded-full" />
+      <Skeleton className="h-4 w-24" />
+    </div>
+    <Skeleton className="h-4 w-28" />
+  </div>
+);
+
+const FileTreeSkeleton = () => (
+  <div className="rounded-xl border border-border-subtle bg-surface-1 p-3">
+    <div className="space-y-3">
+      {[0, 1, 2, 3].map((item) => (
+        <div key={item} className="flex items-center gap-3 rounded-lg bg-surface-2 p-3">
+          <Skeleton className="h-4 w-4 rounded-sm" />
+          <Skeleton className="h-4 flex-1" />
+          <Skeleton className="h-4 w-16" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const MirrorDetailsSkeleton = () => (
+  <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="space-y-6">
+      <Card className="overflow-hidden p-0">
+        <CardHeader className="border-b border-border-subtle">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0 flex-1">
+              <Skeleton className="h-7 w-24 rounded-full" />
+              <Skeleton className="mt-4 h-8 w-full max-w-lg" />
+              <Skeleton className="mt-3 h-4 w-full max-w-2xl" />
+            </div>
+            <Skeleton className="h-5 w-24" />
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-6 pt-5">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-14" />
+            </div>
+            <Skeleton className="h-2 w-full rounded-full" />
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="rounded-xl border border-border-subtle bg-surface-1 p-4"
+                >
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="mt-3 h-5 w-24" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <Skeleton className="h-14 w-full rounded-xl" />
+        </CardContent>
+      </Card>
+
+      <Card className="p-0">
+        <CardHeader className="border-b border-border-subtle">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-5 rounded-full" />
+            <Skeleton className="h-6 w-28" />
+          </div>
+        </CardHeader>
+        <CardContent className="pt-5">
+          <FileTreeSkeleton />
+        </CardContent>
+      </Card>
+    </div>
+
+    <aside className="space-y-6">
+      <Card className="p-5">
+        <Skeleton className="mb-5 h-6 w-24" />
+        <div className="space-y-4">
+          {[0, 1, 2, 3].map((item) => (
+            <DetailRowSkeleton key={item} />
+          ))}
+          <Separator />
+          {[0, 1].map((item) => (
+            <DetailRowSkeleton key={item} />
+          ))}
+        </div>
+      </Card>
+      <Card className="p-5">
+        <Skeleton className="mb-4 h-6 w-20" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="mt-3 h-4 w-4/5" />
+      </Card>
+    </aside>
+  </div>
+);
 
 export const MirrorDetails = () => {
   const { id } = useParams();
-  const [copied, setCopied] = useState(false);
-  const [mirror, setMirror] = useState<Mirror | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
   const { toast } = useToast();
   const getToken = useAuth0Token();
+  const [mirror, setMirror] = useState<Mirror | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copiedDriveLink, setCopiedDriveLink] = useState(false);
+  const [copiedDownloadLink, setCopiedDownloadLink] = useState(false);
+
   const {
     data: mirrorFiles,
     isLoading: isLoadingMirrorFiles,
@@ -79,387 +175,336 @@ export const MirrorDetails = () => {
     enabled: !!id && !!mirror && mirror.status === TaskStatus.Completed,
   });
 
-  const navigate = useNavigate();
-
   const fileNode = useMirrorItemsToFileNodes(mirrorFiles?.data.files || []);
+  const progress = getProgressPercent(mirror);
 
   useEffect(() => {
     if (isErrorMirrorFiles) {
       toast({
         title: "Error",
-        description: "Failed to load mirror files.",
+        description: "Couldn't load files. Please try again.",
         variant: "destructive",
       });
     }
   }, [isErrorMirrorFiles, toast]);
 
   useEffect(() => {
+    if (!id) return;
+
     const controller = new AbortController();
-    let isMounted = true;
+    let mounted = true;
 
     (async () => {
       try {
-        await fetchEventSource(
+        setError(null);
+        const token = await getToken();
+        const mirrorResponse = await fetch(
           `${import.meta.env.VITE_BASE_URL}/api/mirror/${id}`,
           {
             method: "GET",
             headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${await getToken()}`,
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
             },
             signal: controller.signal,
-
-            // Stop immediately on bad initial response (prevents auto-retry)
-            async onopen(res) {
-              const isSSE = res.headers
-                .get("content-type")
-                ?.includes("text/event-stream");
-              if (res.ok && isSSE) return; // proceed
-              // Treat 4xx (except 429) as fatal
-              if (res.status >= 400 && res.status < 500 && res.status !== 429) {
-                throw new Error(`SSE failed: ${res.status} ${res.statusText}`);
-              }
-              // Otherwise allow the library to retry by not throwing
-            },
-
-            onmessage(event) {
-              try {
-                const parsed = JSON.parse(event.data);
-                if (isMounted) setMirror(new Mirror(parsed));
-              } catch {
-                setError("Failed to parse mirror details.");
-              }
-            },
-
-            onerror(err) {
-              throw err;
-            },
           }
         );
+
+        if (!mirrorResponse.ok) {
+          throw new Error(
+            `Download details request failed: ${mirrorResponse.status} ${mirrorResponse.statusText}`
+          );
+        }
+
+        const snapshot = new Mirror(await mirrorResponse.json());
+        if (!mounted) return;
+
+        setMirror(snapshot);
+        if (!isActiveMirror(snapshot.status)) return;
+
+        await fetchEventSource(`${import.meta.env.VITE_BASE_URL}/api/mirror/${id}`, {
+          method: "GET",
+          headers: {
+            Accept: "text/event-stream",
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controller.signal,
+          async onopen(res) {
+            const isSSE = res.headers
+              .get("content-type")
+              ?.includes("text/event-stream");
+            if (res.ok && isSSE) return;
+            throw new Error("Connection lost. Retrying...");
+          },
+          onmessage(event) {
+            if (!event.data) return;
+            try {
+              const parsed = JSON.parse(event.data);
+              if (mounted) setMirror(new Mirror(parsed));
+            } catch {
+              if (mounted) setError("Something went wrong loading the details.");
+            }
+          },
+          onerror(err) {
+            throw err;
+          },
+        });
       } catch {
-        // Only set error if we didn't unmount/abort
-        if (isMounted && !controller.signal.aborted) {
-          setError("Failed to load mirror details.");
+        if (mounted && !controller.signal.aborted) {
+          setError("Couldn't load download details. Please try again.");
         }
       }
     })();
 
     return () => {
-      isMounted = false;
+      mounted = false;
       controller.abort();
     };
-  }, [id]);
+  }, [getToken, id]);
 
   useEffect(() => {
-    if (error) {
-      // Display error to user, e.g., using a toast notification
-      toast({
-        title: "Error",
-        description: error,
-        variant: "destructive",
-      });
-    }
+    if (!error) return;
+    toast({
+      title: "Error",
+      description: error,
+      variant: "destructive",
+    });
   }, [error, toast]);
 
-  const handleCopyLink = () => {
-    if (mirror?.upload_url) {
-      navigator.clipboard.writeText(mirror?.upload_url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
+  const handleCopyLink = async () => {
+    if (!mirror?.upload_url) return;
+    await navigator.clipboard.writeText(mirror.upload_url);
+    setCopiedDriveLink(true);
+    setTimeout(() => setCopiedDriveLink(false), 2000);
+  };
+
+  const handleCopyDownloadLink = async () => {
+    if (!mirror?.url) return;
+    await navigator.clipboard.writeText(mirror.url);
+    setCopiedDownloadLink(true);
+    setTimeout(() => setCopiedDownloadLink(false), 2000);
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Background */}
-      <div
-        className="fixed inset-0 opacity-20 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${heroBackground})` }}
-      />
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate(-1)}
+          className="w-fit"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </Button>
 
-      {/* Content */}
-      <div className="relative z-10">
-        <Header />
-
-        <main className="container mx-auto px-6 py-8">
-          {/* Back Button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate(-1)}
-            className="mb-6 rounded-lg bg-transparent max-w-fit hover:bg-secondary/50"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
-
-          {mirror === null && !error && (
-            <div className="text-center text-muted-foreground">
-              Loading mirror details...
-            </div>
-          )}
-
-          {error && (
-            <div className="text-center text-muted-foreground">{error}</div>
-          )}
-
-          {!!mirror && !error && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Main Content */}
-              <div className="lg:col-span-2 space-y-6">
-                {/* Header Card */}
-                <Card className="glass">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4">
-                        <div className="p-3 rounded-lg bg-secondary/50">
-                          {/* {getTypeIcon(mirror?.type)} */}
-                        </div>
-                        <div>
-                          <CardTitle className="text-xl mb-2">
-                            {mirror?.name || "Unknown Mirror"}
-                          </CardTitle>
-                          <div className="flex items-center gap-3">
-                            <Badge variant="secondary">
-                              {/* {mirror?.type.toUpperCase()} */}
-                            </Badge>
-                            <span
-                              className={`text-sm font-medium ${getStatusColor(
-                                mirror?.status || "unknown"
-                              )}`}
-                            >
-                              {mirror?.status.charAt(0).toUpperCase() +
-                                mirror?.status.slice(1)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {mirror?.status === TaskStatus.Downloading && (
-                          <>
-                            <Button variant="outline" size="sm">
-                              <PauseCircle className="h-4 w-4 mr-2" />
-                              Cancel
-                            </Button>
-                            <Button variant="outline" size="sm">
-                              <RefreshCw className="h-4 w-4" />
-                            </Button>
-                          </>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleCopyLink}
-                        >
-                          {copied ? (
-                            <Copy className="h-4 w-4" />
-                          ) : (
-                            <Share2 className="h-4 w-4" />
-                          )}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="hover:bg-destructive/20 hover:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-
-                  <CardContent className="space-y-4">
-                    {mirror?.status !== TaskStatus.Completed &&
-                      mirror?.status !== TaskStatus.Failed &&
-                      mirror?.status !== TaskStatus.Cancelled && (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between text-sm">
-                            <span>
-                              Progress:{" "}
-                              {humanFileSize(mirror?.completed_length_bytes)} /{" "}
-                              {humanFileSize(mirror?.size_bytes)}
-                            </span>
-                            <span>
-                              {(mirror.progress_percentage * 100).toFixed(2)}%
-                            </span>
-                          </div>
-                          <Progress
-                            value={mirror.progress_percentage * 100}
-                            className="h-2"
-                          />
-                          <div className="flex items-center justify-between text-xs text-muted-foreground">
-                            <span>Speed: {humanFileSize(mirror?.speed)}/s</span>
-                            <span>ETA: {mirror?.readable_eta}</span>
-                          </div>
-                        </div>
-                      )}
-
-                    {mirror?.status === TaskStatus.Completed &&
-                      mirror?.upload_id && (
-                        <Link
-                          to={mirror.upload_url ?? "#"}
-                          className="w-full gradient-primary p-4 rounded-lg flex items-center justify-center text-white font-medium hover:opacity-90 transition-smooth"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Download className="h-4 w-4 mr-2" />
-                          Download from Google Drive
-                        </Link>
-                      )}
-                  </CardContent>
-                </Card>
-                {mirror?.status === TaskStatus.Completed && (
-                  <Card className="glass">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <FileText className="h-5 w-5" />
-                        Files{" "}
-                        {mirrorFiles?.data.files.length && (
-                          <span>({mirrorFiles?.data.files.length})</span>
-                        )}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {!isLoadingMirrorFiles &&
-                        mirrorFiles?.data.files.length === 0 && (
-                          <div className="text-center text-sm text-muted-foreground">
-                            No files available.
-                          </div>
-                        )}
-
-                      {isLoadingMirrorFiles ? (
-                        <div className="flex items-center justify-center py-4">
-                          <CircularSpinner size={32} strokeWidth={4} />
-                        </div>
-                      ) : (
-                        <div>
-                          {Object.values(fileNode).map((node) => (
-                            <FileTree key={node.index} node={node} />
-                          ))}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-
-              {/* Sidebar */}
-              <div className="space-y-6">
-                {/* Stats Card */}
-                <Card className="glass">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Mirror Stats</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <HardDrive className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">Total Size</span>
-                      </div>
-                      <span className="font-medium">
-                        {humanFileSize(mirror?.size_bytes ?? 0)}
-                      </span>
-                    </div>
-
-                    {mirror.status === TaskStatus.Downloading && (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Globe className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-sm">Seeds</span>
-                        </div>
-                        <span className="font-medium text-success">
-                          {mirror?.seed_count ?? 0}
-                        </span>
-                      </div>
-                    )}
-
-                    {mirror.status === TaskStatus.Downloading && (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Globe className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-sm">Peers</span>
-                        </div>
-                        <span className="font-medium text-info">
-                          {mirror?.peer_count ?? 0}
-                        </span>
-                      </div>
-                    )}
-
-                    <Separator />
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">Created</span>
-                      </div>
-                      <span className="text-sm">
-                        {timeAgo(mirror?.created_at_utc || "")}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Settings Card */}
-                <Card className="glass">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <Settings className="h-5 w-5" />
-                      Settings
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm">Extract after download</span>
-                      <Badge
-                        variant={
-                          mirror?.post_download_task ===
-                          PostDownloadTask.Extract
-                            ? "default"
-                            : "secondary"
-                        }
-                      >
-                        {mirror?.post_download_task === PostDownloadTask.Extract
-                          ? "Yes"
-                          : "No"}
-                      </Badge>
-                    </div>
-                  </CardContent>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm">Archive after download</span>
-                      <Badge
-                        variant={
-                          mirror?.post_download_task ===
-                          PostDownloadTask.Archive
-                            ? "default"
-                            : "secondary"
-                        }
-                      >
-                        {mirror?.post_download_task === PostDownloadTask.Archive
-                          ? "Yes"
-                          : "No"}
-                      </Badge>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Source Card */}
-                <Card className="glass">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Source</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-xs text-muted-foreground break-all">
-                      {mirror?.url || "No source URL available"}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          )}
-        </main>
+        {mirror?.upload_url && (
+          <div className="flex gap-2">
+            <Button variant="secondary" size="sm" onClick={handleCopyLink}>
+              <Copy className="h-4 w-4" />
+              {copiedDriveLink ? "Copied" : "Copy link"}
+            </Button>
+            <Button asChild size="sm">
+              <a href={mirror.upload_url} target="_blank" rel="noopener noreferrer">
+                <Download className="h-4 w-4" />
+                Open Drive
+              </a>
+            </Button>
+          </div>
+        )}
       </div>
+
+      {mirror === null && !error && (
+        <MirrorDetailsSkeleton />
+      )}
+
+      {error && (
+        <Card className="border-error/30 bg-error-muted p-6 text-error">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p>{error}</p>
+            <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
+              <RefreshCw className="h-4 w-4" />
+              Retry
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {mirror && !error && (
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-6">
+            <Card className="overflow-hidden p-0">
+              <CardHeader className="border-b border-border-subtle">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="min-w-0">
+                    <Badge className={getStatusBadgeClass(mirror.status)}>
+                      {formatStatus(mirror.status)}
+                    </Badge>
+                    <CardTitle className="mt-4 truncate text-2xl" title={mirror.name}>
+                      {mirror.name || "Untitled download"}
+                    </CardTitle>
+                    <p className="mt-2 max-w-2xl truncate font-mono text-sm text-text-secondary">
+                      {mirror.url || "No link provided"}
+                    </p>
+                  </div>
+                  <div className={`text-sm font-medium ${getStatusTextClass(mirror.status)}`}>
+                    {formatStatus(mirror.status)}
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="space-y-6 pt-5">
+                {mirror.status !== TaskStatus.Completed &&
+                  mirror.status !== TaskStatus.Failed &&
+                  mirror.status !== TaskStatus.Cancelled && (
+                    <section aria-live="polite" className="space-y-4">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-text-secondary">Progress</span>
+                        <span className="font-mono tabular">{progress.toFixed(2)}%</span>
+                      </div>
+                      <Progress value={progress} className="h-2" />
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <div className="rounded-xl border border-border-subtle bg-surface-1 p-4">
+                          <p className="text-xs text-text-tertiary">Downloaded</p>
+                          <p className="mt-1 font-mono text-sm tabular">
+                            {humanFileSize(mirror.completed_length_bytes)}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border-subtle bg-surface-1 p-4">
+                          <p className="text-xs text-text-tertiary">Speed</p>
+                          <p className="mt-1 font-mono text-sm tabular">
+                            {humanFileSize(mirror.speed)}/s
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border-subtle bg-surface-1 p-4">
+                          <p className="text-xs text-text-tertiary">ETA</p>
+                          <p className="mt-1 font-mono text-sm tabular">
+                            {mirror.readable_eta}
+                          </p>
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                {mirror.status === TaskStatus.Completed && mirror.upload_url && (
+                  <Link
+                    to={mirror.upload_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-success-muted px-4 text-sm font-semibold text-success transition-smooth hover:bg-success/20"
+                  >
+                    <Download className="h-4 w-4" />
+                    Download from Google Drive
+                  </Link>
+                )}
+              </CardContent>
+            </Card>
+
+            {mirror.status === TaskStatus.Completed && (
+              <Card className="p-0">
+                <CardHeader className="border-b border-border-subtle">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <FileText className="h-5 w-5" />
+                    Files
+                    {!!mirrorFiles?.data.files.length && (
+                      <span className="text-text-secondary">
+                        ({mirrorFiles.data.files.length})
+                      </span>
+                    )}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-5">
+                  {isLoadingMirrorFiles ? (
+                    <FileTreeSkeleton />
+                  ) : !mirrorFiles?.data.files.length ? (
+                    <div className="rounded-xl border border-border-subtle bg-surface-1 p-6 text-center text-sm text-text-secondary">
+                      Files will appear once the upload completes.
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-border-subtle bg-surface-1 p-2">
+                      {Object.values(fileNode).map((node) => (
+                        <FileTree key={node.index ?? node.name} node={node} />
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          <aside className="space-y-6">
+            <Card className="p-5">
+              <h2 className="mb-4 text-lg font-semibold">Details</h2>
+              <div className="space-y-4">
+                <DetailRow
+                  icon={HardDrive}
+                  label="Total size"
+                  value={humanFileSize(mirror.size_bytes)}
+                  mono
+                />
+                <DetailRow
+                  icon={Calendar}
+                  label="Created"
+                  value={timeAgo(mirror.created_at_utc)}
+                />
+                {mirror.status === TaskStatus.Downloading && (
+                  <>
+                    <DetailRow
+                      icon={Globe}
+                      label="Sources available"
+                      value={`${mirror.seed_count ?? 0}`}
+                      mono
+                    />
+                    <DetailRow
+                      icon={Globe}
+                      label="Connected peers"
+                      value={`${mirror.peer_count ?? 0}`}
+                      mono
+                    />
+                  </>
+                )}
+                <Separator />
+                <DetailRow
+                  icon={Settings}
+                  label="After download"
+                  value={
+                    mirror.post_download_task === PostDownloadTask.Extract
+                      ? "Extract files"
+                      : mirror.post_download_task === PostDownloadTask.Archive
+                        ? "Compress to ZIP"
+                        : "No extra processing"
+                  }
+                />
+                <DetailRow
+                  icon={LinkIcon}
+                  label="Drive upload"
+                  value={mirror.upload_id ? "Ready" : "In progress"}
+                />
+              </div>
+            </Card>
+
+            <Card className="p-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold">Download link</h2>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCopyDownloadLink}
+                  disabled={!mirror.url}
+                  className="shrink-0"
+                >
+                  <Copy className="h-4 w-4" />
+                  {copiedDownloadLink ? "Copied" : "Copy"}
+                </Button>
+              </div>
+              <p className="break-all font-mono text-xs leading-5 text-text-secondary">
+                {mirror.url || "No link provided"}
+              </p>
+            </Card>
+          </aside>
+        </div>
+      )}
     </div>
   );
 };

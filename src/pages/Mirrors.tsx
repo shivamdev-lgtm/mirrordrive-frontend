@@ -1,19 +1,22 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Header } from "@/components/Header";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+  ArrowDownUp,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  ExternalLink,
+  Search,
+} from "lucide-react";
+import {
+  GetMirrorsOrderByField,
+  useGetUserMirrors,
+} from "@/api/useGetUserMirrors";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -22,527 +25,447 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  ExternalLink,
-  Eye,
-  Copy,
-  ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  Filter,
-  Loader2,
-  AlertCircle,
-  ArrowLeft,
-} from "lucide-react";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import {
-  GetMirrorsOrderByField,
-  useGetUserMirrors,
-} from "@/api/useGetUserMirrors";
-import { TaskStatus } from "@/models/Mirror";
-import { humanFileSize, timeAgo } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
+import { humanFileSize, timeAgo } from "@/lib/utils";
+import {
+  activeMirrorStatuses,
+  formatStatus,
+  getProgressPercent,
+  getStatusBadgeClass,
+} from "@/lib/status";
+import { Mirror, TaskStatus } from "@/models/Mirror";
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "completed":
-      return "text-green-600 bg-green-50 border-green-200";
-    case "downloading":
-      return "text-blue-600 bg-blue-50 border-blue-200";
-    case "queued":
-      return "text-yellow-600 bg-yellow-50 border-yellow-200";
-    case "failed":
-      return "text-red-600 bg-red-50 border-red-200";
-    default:
-      return "text-gray-600 bg-gray-50 border-gray-200";
-  }
-};
+type StatusFilter = "all" | "active" | "completed" | "failed";
 
-const getTypeColor = (type: string) => {
-  switch (type) {
-    case "video":
-      return "text-purple-600 bg-purple-50 border-purple-200";
-    case "audio":
-      return "text-orange-600 bg-orange-50 border-orange-200";
-    case "software":
-      return "text-blue-600 bg-blue-50 border-blue-200";
-    case "archive":
-      return "text-green-600 bg-green-50 border-green-200";
-    case "document":
-      return "text-gray-600 bg-gray-50 border-gray-200";
-    default:
-      return "text-gray-600 bg-gray-50 border-gray-200";
-  }
+const statusFilters: { label: string; value: StatusFilter; statuses?: TaskStatus[] }[] = [
+  { label: "All", value: "all" },
+  { label: "Active", value: "active", statuses: activeMirrorStatuses },
+  { label: "Completed", value: "completed", statuses: [TaskStatus.Completed] },
+  { label: "Failed", value: "failed", statuses: [TaskStatus.Failed] },
+];
+
+const sortOptions = [
+  { label: "Newest", field: GetMirrorsOrderByField.CreatedAt, order: "desc" as const },
+  { label: "Oldest", field: GetMirrorsOrderByField.CreatedAt, order: "asc" as const },
+  { label: "Name", field: GetMirrorsOrderByField.Name, order: "asc" as const },
+  { label: "Size", field: GetMirrorsOrderByField.Size, order: "desc" as const },
+  { label: "Status", field: GetMirrorsOrderByField.Status, order: "asc" as const },
+];
+
+const EmptyState = () => (
+  <Card className="flex min-h-64 flex-col items-center justify-center gap-3 p-8 text-center">
+    <Search className="h-8 w-8 text-text-tertiary" />
+    <div>
+      <p className="font-medium text-foreground">No downloads found</p>
+      <p className="text-sm text-text-secondary">Try another search or status filter.</p>
+    </div>
+  </Card>
+);
+
+const MobileMirrorCardSkeleton = () => (
+  <Card className="p-4">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-5 w-4/5" />
+        <div className="mt-3 flex gap-2">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+      <Skeleton className="h-7 w-24 rounded-full" />
+    </div>
+    <Skeleton className="mt-5 h-2 w-full rounded-full" />
+    <Skeleton className="mt-3 h-3 w-12" />
+    <div className="mt-5 flex gap-2">
+      <Skeleton className="h-9 flex-1 rounded-md" />
+      <Skeleton className="h-9 w-9 rounded-md" />
+    </div>
+  </Card>
+);
+
+const MirrorsTableSkeleton = ({ rows }: { rows: number }) => (
+  <Card className="hidden overflow-hidden p-0 md:block">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead>Progress</TableHead>
+          <TableHead>Size</TableHead>
+          <TableHead>Created</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: rows }, (_, item) => (
+          <TableRow key={item}>
+            <TableCell className="max-w-[360px]">
+              <Skeleton className="h-5 w-4/5" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-7 w-24 rounded-full" />
+            </TableCell>
+            <TableCell className="w-44">
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="mt-3 h-3 w-12" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-20" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-24" />
+            </TableCell>
+            <TableCell>
+              <div className="flex justify-end gap-2">
+                <Skeleton className="h-9 w-9 rounded-md" />
+                <Skeleton className="h-9 w-9 rounded-md" />
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </Card>
+);
+
+const MirrorsLoadingState = ({ rows }: { rows: number }) => (
+  <>
+    <MirrorsTableSkeleton rows={rows} />
+    <div className="grid gap-3 md:hidden">
+      {Array.from({ length: Math.min(rows, 4) }, (_, item) => (
+        <MobileMirrorCardSkeleton key={item} />
+      ))}
+    </div>
+    <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-16" />
+      </div>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-10 w-24 rounded-md" />
+        <Skeleton className="h-10 w-10 rounded-md" />
+        <Skeleton className="h-10 w-10 rounded-md" />
+      </div>
+    </Card>
+  </>
+);
+
+const MobileMirrorCard = ({
+  mirror,
+  onCopy,
+}: {
+  mirror: Mirror;
+  onCopy: (url?: string) => void;
+}) => {
+  const progress = getProgressPercent(mirror);
+  return (
+    <Card className="p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link
+            to={`/mirrors/${mirror.task_id}`}
+            className="block truncate font-semibold text-foreground"
+            title={mirror.name}
+          >
+            {mirror.name || "Untitled download"}
+          </Link>
+          <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-secondary">
+            <span className="font-mono">{humanFileSize(mirror.size_bytes)}</span>
+            <span>{timeAgo(mirror.created_at_utc)}</span>
+          </div>
+        </div>
+        <Badge className={getStatusBadgeClass(mirror.status)}>
+          {formatStatus(mirror.status)}
+        </Badge>
+      </div>
+
+      {mirror.status !== TaskStatus.Completed && mirror.status !== TaskStatus.Failed && (
+        <div className="mt-4 space-y-2">
+          <Progress value={progress} />
+          <p className="font-mono text-xs tabular text-text-secondary">
+            {progress.toFixed(1)}%
+          </p>
+        </div>
+      )}
+
+      <div className="mt-4 flex gap-2">
+        <Button asChild variant="secondary" size="sm" className="flex-1">
+          <Link to={`/mirrors/${mirror.task_id}`}>Details</Link>
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => onCopy(mirror.upload_url)}
+          disabled={!mirror.upload_url}
+          aria-label="Copy Drive link"
+        >
+          <Copy className="h-4 w-4" />
+        </Button>
+      </div>
+    </Card>
+  );
 };
 
 export const Mirrors = () => {
   const { toast } = useToast();
-
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-
-  // Filter and search state
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
-  const [statusFilter, setStatusFilter] = useState<TaskStatus | null>(null);
-  const [typeFilter, setTypeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [sortOption, setSortOption] = useState("Newest");
 
-  // Sort state
-  const [sortField, setSortField] = useState<GetMirrorsOrderByField | null>(
-    null
-  );
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-
-  const navigate = useNavigate();
+  const selectedFilter = statusFilters.find((item) => item.value === statusFilter);
+  const selectedSort = sortOptions.find((item) => item.label === sortOption) ?? sortOptions[0];
 
   const {
-    data: filteredMirrors,
-    isLoading: isLoadingMirrors,
-    isError: isErrorMirrors,
-  } = useGetUserMirrors({
-    limit: itemsPerPage,
-    page: currentPage,
-    status: statusFilter === null ? undefined : [statusFilter],
-    order_by: sortField || undefined,
-    order: sortDirection,
-    s:
-      debouncedSearchQuery.trim() === "" || debouncedSearchQuery.length < 3
-        ? undefined
-        : debouncedSearchQuery.trim(),
-  });
-
-  const totalPages = filteredMirrors?.data.total_pages || 1;
-
-  const handleSort = (field: GetMirrorsOrderByField) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortDirection("asc");
+    data: mirrors,
+    isLoading,
+    isError,
+  } = useGetUserMirrors(
+    {
+      limit: itemsPerPage,
+      page: currentPage,
+      status: selectedFilter?.statuses,
+      order_by: selectedSort.field,
+      order: selectedSort.order,
+      s:
+        debouncedSearchQuery.trim() === "" || debouncedSearchQuery.length < 3
+          ? undefined
+          : debouncedSearchQuery.trim(),
+    },
+    {
+      refetchInterval: 5000,
+      refetchIntervalInBackground: true,
     }
-  };
+  );
 
-  const handleCopyShareLink = async (shareUrl: string) => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      toast({
-        title: "Link copied!",
-        description: "Share link has been copied to clipboard.",
-      });
-    } catch {
-      toast({
-        title: "Failed to copy",
-        description: "Could not copy link to clipboard.",
-        variant: "destructive",
-      });
-    }
+  const totalPages = mirrors?.data.total_pages || 1;
+
+  const handleCopyShareLink = async (shareUrl?: string) => {
+    if (!shareUrl) return;
+    await navigator.clipboard.writeText(shareUrl);
+    toast({
+      title: "Link copied",
+      description: "Link copied to clipboard.",
+    });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20">
-      <div
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat opacity-5"
-        style={{ backgroundImage: `url('/src/assets/hero-bg.jpg')` }}
-      />
+    <div className="space-y-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
+          Downloads
+        </h1>
+        <p className="text-text-secondary">
+          Find and manage all your downloads.
+        </p>
+      </div>
 
-      <div className="relative z-10">
-        <Header />
-
-        <main className="container mx-auto px-4 py-8 animate-fade-in">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate(-1)}
-            className="mb-6 rounded-lg bg-transparent max-w-fit hover:bg-secondary/50"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
-          <div className="mb-8">
-            {/* Back Button */}
-            <h1 className="text-4xl font-bold text-foreground mb-2 bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              Your Mirrors
-            </h1>
-            <p className="text-muted-foreground text-lg">
-              Manage and view all your file mirrors in one place
-            </p>
+      <Card className="p-4">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative w-full xl:max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
+            <Input
+              value={searchQuery}
+              onChange={(event) => {
+                setCurrentPage(1);
+                setSearchQuery(event.target.value);
+              }}
+              placeholder="Search downloads..."
+              className="pl-9"
+            />
           </div>
 
-          <Card className="shadow-lg border-0 bg-card/95 backdrop-blur-sm">
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-xl">Mirrors Overview</CardTitle>
-                <div className="text-sm text-muted-foreground">
-                  {filteredMirrors?.data.total_count ?? 0} mirror
-                  {filteredMirrors?.data.total_count !== 1 ? "s" : ""} found
-                </div>
-              </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
+              {statusFilters.map((filter) => (
+                <button
+                  key={filter.value}
+                  type="button"
+                  onClick={() => {
+                    setCurrentPage(1);
+                    setStatusFilter(filter.value);
+                  }}
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium transition-smooth ${
+                    statusFilter === filter.value
+                      ? "bg-primary/15 text-primary"
+                      : "bg-surface-3 text-text-secondary hover:text-foreground"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
 
-              {/* Search and Filters */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-4 border-t">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                  <Input
-                    placeholder="Search mirrors..."
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setCurrentPage(1);
-                      setSearchQuery(e.target.value);
-                    }}
-                    className="pl-10"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <Select
-                    value={statusFilter === null ? "all" : statusFilter}
-                    onValueChange={(value) => {
-                      if (value === "all") {
-                        setStatusFilter(null);
-                        return;
-                      }
-                      setStatusFilter(value as TaskStatus | null);
-                    }}
-                  >
-                    <SelectTrigger className="w-32">
-                      <Filter className="h-4 w-4 mr-2" />
-                      <SelectValue placeholder="Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Status</SelectItem>
-                      <SelectItem value={TaskStatus.Completed}>
-                        Completed
-                      </SelectItem>
-                      <SelectItem value={TaskStatus.Downloading}>
-                        Downloading
-                      </SelectItem>
-                      <SelectItem value={TaskStatus.Queued}>Queued</SelectItem>
-                      <SelectItem value={TaskStatus.Failed}>Failed</SelectItem>
-                      <SelectItem value={TaskStatus.Cancelled}>
-                        Cancelled
-                      </SelectItem>
-                      <SelectItem value={TaskStatus.Uploading}>
-                        Uploading
-                      </SelectItem>
-                      <SelectItem value={TaskStatus.Extracting}>
-                        Extracting
-                      </SelectItem>
-                      <SelectItem value={TaskStatus.Archiving}>
-                        Archiving
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+            <Select value={sortOption} onValueChange={setSortOption}>
+              <SelectTrigger className="w-full sm:w-40">
+                <ArrowDownUp className="mr-2 h-4 w-4" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((option) => (
+                  <SelectItem key={option.label} value={option.label}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </Card>
 
-                  <Select value={typeFilter} onValueChange={setTypeFilter}>
-                    <SelectTrigger className="w-32">
-                      <SelectValue placeholder="Type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Types</SelectItem>
-                      <SelectItem value="video">Video</SelectItem>
-                      <SelectItem value="audio">Audio</SelectItem>
-                      <SelectItem value="software">Software</SelectItem>
-                      <SelectItem value="archive">Archive</SelectItem>
-                      <SelectItem value="document">Document</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </CardHeader>
+      {isLoading && (
+        <MirrorsLoadingState rows={Math.min(itemsPerPage, 8)} />
+      )}
 
-            <CardContent className="p-0">
-              <div className="rounded-lg border border-border/50 overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/30">
-                      <TableHead className="font-semibold">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleSort(GetMirrorsOrderByField.Name)
-                          }
-                          className="h-auto p-0 font-semibold hover:bg-transparent"
+      {isError && (
+        <Card className="border-error/30 bg-error-muted p-6 text-error">
+          Couldn't load your downloads. Please try again.
+        </Card>
+      )}
+
+      {!isLoading && !isError && mirrors?.data.total_count === 0 && <EmptyState />}
+
+      {!isLoading && !isError && !!mirrors?.data.mirrors.length && (
+        <>
+          <Card className="hidden overflow-hidden p-0 md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Progress</TableHead>
+                  <TableHead>Size</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {mirrors.data.mirrors.map((mirror) => {
+                  const progress = getProgressPercent(mirror);
+                  return (
+                    <TableRow key={mirror.task_id}>
+                      <TableCell className="max-w-[360px]">
+                        <Link
+                          to={`/mirrors/${mirror.task_id}`}
+                          className="block truncate font-medium text-foreground hover:text-primary"
+                          title={mirror.name}
                         >
-                          Title
-                          <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                      </TableHead>
-                      <TableHead className="font-semibold">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleSort(GetMirrorsOrderByField.Status)
-                          }
-                          className="h-auto p-0 font-semibold hover:bg-transparent"
-                        >
-                          Status
-                          <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                      </TableHead>
-                      <TableHead className="font-semibold">Progress</TableHead>
-                      <TableHead className="font-semibold">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleSort(GetMirrorsOrderByField.Size)
-                          }
-                          className="h-auto p-0 font-semibold hover:bg-transparent"
-                        >
-                          Size
-                          <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                      </TableHead>
-                      <TableHead className="font-semibold">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleSort(GetMirrorsOrderByField.CreatedAt)
-                          }
-                          className="h-auto p-0 font-semibold hover:bg-transparent"
-                        >
-                          Created
-                          <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                      </TableHead>
-                      <TableHead className="font-semibold">Actions</TableHead>
+                          {mirror.name || "Untitled download"}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={getStatusBadgeClass(mirror.status)}>
+                          {formatStatus(mirror.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="w-44">
+                        <div className="space-y-2">
+                          <Progress value={progress} />
+                          <span className="font-mono text-xs tabular text-text-secondary">
+                            {progress.toFixed(1)}%
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-mono text-sm tabular text-text-secondary">
+                        {humanFileSize(mirror.size_bytes)}
+                      </TableCell>
+                      <TableCell className="text-text-secondary">
+                        {timeAgo(mirror.created_at_utc)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex justify-end gap-1">
+                          <Button asChild variant="ghost" size="icon">
+                            <Link to={`/mirrors/${mirror.task_id}`} aria-label="View details">
+                              <ExternalLink className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleCopyShareLink(mirror.upload_url)}
+                            disabled={!mirror.upload_url}
+                            aria-label="Copy Drive link"
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {isLoadingMirrors ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={7}
-                          className="text-center py-12 text-muted-foreground"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                            <p>Loading mirrors…</p>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : isErrorMirrors ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={7}
-                          className="text-center py-12 text-red-600"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <AlertCircle className="h-8 w-8 opacity-70" />
-                            <p>Failed to load mirrors. Please try again.</p>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : filteredMirrors?.data.total_count === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={7}
-                          className="text-center py-12 text-muted-foreground"
-                        >
-                          <div className="flex flex-col items-center gap-2">
-                            <Search className="h-8 w-8 opacity-50" />
-                            <p>No mirrors found matching your criteria</p>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredMirrors?.data.mirrors.map((mirror, index) => (
-                        <TableRow
-                          key={mirror.task_id}
-                          className="hover:bg-muted/30 transition-colors duration-200 animate-fade-in"
-                          style={{ animationDelay: `${index * 50}ms` }}
-                        >
-                          <TableCell className="font-medium max-w-xs">
-                            <div className="truncate" title={mirror.name}>
-                              <Link
-                                to={`/mirrors/${mirror.task_id}`}
-                                className="hover:underline"
-                              >
-                                {mirror.name}
-                              </Link>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="secondary"
-                              className={`${getStatusColor(
-                                mirror.status
-                              )} font-medium`}
-                            >
-                              {mirror.status.toUpperCase()}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="w-32">
-                            {mirror.status === TaskStatus.Downloading ? (
-                              <div className="space-y-2">
-                                <Progress
-                                  value={mirror.progress_percentage}
-                                  className="h-2"
-                                />
-                                <span className="text-xs text-muted-foreground font-medium">
-                                  {mirror.progress_percentage}%
-                                </span>
-                              </div>
-                            ) : (
-                              <span className="text-sm text-muted-foreground font-medium">
-                                {mirror.status === TaskStatus.Completed
-                                  ? "100%"
-                                  : mirror.status === TaskStatus.Queued
-                                  ? "0%"
-                                  : `${mirror.progress_percentage}%`}
-                              </span>
-                            )}
-                          </TableCell>
-                          <TableCell className="font-mono text-sm">
-                            {humanFileSize(mirror.size_bytes)}
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-sm">
-                            {timeAgo(mirror.created_at_utc)}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-1">
-                              <Link
-                                to={`/mirrors/${mirror.task_id}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="h-8 w-8 p-0 hover-scale flex items-center justify-center rounded-md border border-transparent text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-                                title="View Details"
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Link>
-                              {mirror.url && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  asChild
-                                  className="h-8 w-8 p-0 hover-scale"
-                                  title="Download"
-                                >
-                                  <a
-                                    href={mirror.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    <ExternalLink className="h-4 w-4" />
-                                  </a>
-                                </Button>
-                              )}
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() =>
-                                  handleCopyShareLink(mirror.upload_url || "")
-                                }
-                                className="h-8 w-8 p-0 hover-scale"
-                                title="Copy Share Link"
-                              >
-                                <Copy className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between px-6 py-4 border-t bg-muted/20">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <span>Show</span>
-                    <Select
-                      value={itemsPerPage.toString()}
-                      onValueChange={(value) => {
-                        setItemsPerPage(Number(value));
-                        setCurrentPage(1);
-                      }}
-                    >
-                      <SelectTrigger className="w-20 h-8">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="5">5</SelectItem>
-                        <SelectItem value="10">10</SelectItem>
-                        <SelectItem value="20">20</SelectItem>
-                        <SelectItem value="50">50</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <span>per page</span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">
-                      Page {currentPage} of {totalPages} (
-                      {filteredMirrors?.data.total_count} total)
-                    </span>
-
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setCurrentPage(Math.max(1, currentPage - 1))
-                        }
-                        disabled={currentPage === 1}
-                        className="h-8 w-8 p-0"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-
-                      {Array.from(
-                        { length: Math.min(5, totalPages) },
-                        (_, i) => {
-                          let pageNum;
-                          if (totalPages <= 5) {
-                            pageNum = i + 1;
-                          } else if (currentPage <= 3) {
-                            pageNum = i + 1;
-                          } else if (currentPage >= totalPages - 2) {
-                            pageNum = totalPages - 4 + i;
-                          } else {
-                            pageNum = currentPage - 2 + i;
-                          }
-
-                          return (
-                            <Button
-                              key={pageNum}
-                              variant={
-                                currentPage === pageNum ? "default" : "outline"
-                              }
-                              size="sm"
-                              onClick={() => setCurrentPage(pageNum)}
-                              className="h-8 w-8 p-0"
-                            >
-                              {pageNum}
-                            </Button>
-                          );
-                        }
-                      )}
-
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setCurrentPage(Math.min(totalPages, currentPage + 1))
-                        }
-                        disabled={currentPage === totalPages}
-                        className="h-8 w-8 p-0"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </CardContent>
+                  );
+                })}
+              </TableBody>
+            </Table>
           </Card>
-        </main>
-      </div>
+
+          <div className="grid gap-3 md:hidden">
+            {mirrors.data.mirrors.map((mirror) => (
+              <MobileMirrorCard
+                key={mirror.task_id}
+                mirror={mirror}
+                onCopy={handleCopyShareLink}
+              />
+            ))}
+          </div>
+
+          <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-sm text-text-secondary">
+              <span>Page {currentPage} of {totalPages}</span>
+              <span>•</span>
+              <span>{mirrors.data.total_count} downloads</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Select
+                value={itemsPerPage.toString()}
+                onValueChange={(value) => {
+                  setItemsPerPage(Number(value));
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="5">5</SelectItem>
+                  <SelectItem value="10">10</SelectItem>
+                  <SelectItem value="20">20</SelectItem>
+                  <SelectItem value="50">50</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                disabled={currentPage === 1}
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                disabled={currentPage === totalPages}
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </Card>
+        </>
+      )}
     </div>
   );
 };

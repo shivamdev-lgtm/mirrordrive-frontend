@@ -1,64 +1,106 @@
-import { Header } from "../components/Header";
-import { BandwidthMeter } from "../components/BandwidthMeter";
-import { MirrorForm } from "../components/MirrorForm";
-import { MirrorGrid } from "../components/MirrorGrid";
-import heroBackground from "../assets/hero-bg.jpg";
+import {
+  GetMirrorsOrderByField,
+  useGetUserMirrors,
+} from "@/api/useGetUserMirrors";
+import { DashboardCommandCenter } from "@/components/dashboard/DashboardCommandCenter";
+import { DashboardOperationsSurface } from "@/components/dashboard/DashboardOperationsSurface";
+import { MirrorForm } from "@/components/MirrorForm";
 import { TaskStatus } from "@/models/Mirror";
-import { useAuth0 } from "@auth0/auth0-react";
-import { useEffect } from "react";
-import { CircularSpinner } from "@/components/ui/circular-progress";
+import { activeMirrorStatuses, terminalMirrorStatuses } from "@/lib/status";
+
+const liveMirrorQueryOptions = {
+  refetchInterval: 3000,
+  refetchIntervalInBackground: true,
+};
 
 export const Dashboard = () => {
-  const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0();
+  const activeMirrors = useGetUserMirrors(
+    {
+      status: activeMirrorStatuses,
+      page: 1,
+      limit: 6,
+      order_by: GetMirrorsOrderByField.CreatedAt,
+      order: "desc",
+    },
+    liveMirrorQueryOptions
+  );
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      loginWithRedirect();
-    }
-  }, [isLoading, isAuthenticated, loginWithRedirect]);
+  const completedMirrors = useGetUserMirrors(
+    {
+      status: [TaskStatus.Completed],
+      page: 1,
+      limit: 100,
+      order_by: GetMirrorsOrderByField.UpdatedAt,
+      order: "desc",
+    },
+    liveMirrorQueryOptions
+  );
+
+  const reviewMirrors = useGetUserMirrors(
+    {
+      status: [TaskStatus.Failed, TaskStatus.Cancelled],
+      page: 1,
+      limit: 1,
+      order_by: GetMirrorsOrderByField.UpdatedAt,
+      order: "desc",
+    },
+    liveMirrorQueryOptions
+  );
+
+  const deliveryMirrors = useGetUserMirrors(
+    {
+      status: terminalMirrorStatuses,
+      page: 1,
+      limit: 8,
+      order_by: GetMirrorsOrderByField.UpdatedAt,
+      order: "desc",
+    },
+    liveMirrorQueryOptions
+  );
+
+  const isConsoleLoading =
+    activeMirrors.isLoading ||
+    completedMirrors.isLoading ||
+    deliveryMirrors.isLoading;
+
+  const activeRows = activeMirrors.data?.data.mirrors ?? [];
+  const completedRows = completedMirrors.data?.data.mirrors ?? [];
+  const deliveryRows = deliveryMirrors.data?.data.mirrors ?? [];
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Background */}
-      <div
-        className="fixed inset-0 opacity-20 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${heroBackground})` }}
-      />
-
-      {/* Content */}
-      <div className="relative z-10">
-        <Header />
-
-        {isLoading || !isAuthenticated ? (
-          <div className="flex items-center justify-center h-[80vh]">
-            <CircularSpinner />
+    <div className="space-y-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-stretch">
+        <div className="flex min-w-0 flex-col gap-6 xl:h-full">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
+              Your Downloads
+            </h1>
+            <p className="max-w-3xl text-text-secondary">
+              See your active and completed downloads at a glance.
+            </p>
           </div>
-        ) : (
-          <main className="container mx-auto px-6 py-8 space-y-8">
-            {/* Stats Overview */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 flex flex-col gap-12">
-                <BandwidthMeter used={0} total={100000000000} />
-                <MirrorGrid
-                  caption="Ongoing Mirrors"
-                  status={[
-                    TaskStatus.Downloading,
-                    TaskStatus.Uploading,
-                    TaskStatus.Extracting,
-                    TaskStatus.Archiving,
-                  ]}
-                />
-                <MirrorGrid
-                  caption="Recent Mirrors"
-                  status={[TaskStatus.Completed, TaskStatus.Failed]}
-                  visibleIfEmpty={true}
-                />
-              </div>
-              <MirrorForm />
-            </div>
-          </main>
-        )}
+
+          <DashboardCommandCenter
+            className="xl:flex-1"
+            activeMirrors={activeRows}
+            isLoading={activeMirrors.isLoading}
+          />
+        </div>
+
+        <div className="xl:sticky xl:top-24 xl:self-start">
+          <MirrorForm />
+        </div>
       </div>
+
+      <DashboardOperationsSurface
+        activeCount={activeMirrors.data?.data.total_count}
+        completedCount={completedMirrors.data?.data.total_count}
+        reviewCount={reviewMirrors.data?.data.total_count}
+        activeMirrors={activeRows}
+        completedMirrors={completedRows}
+        deliveryMirrors={deliveryRows}
+        isLoading={isConsoleLoading}
+      />
     </div>
   );
 };

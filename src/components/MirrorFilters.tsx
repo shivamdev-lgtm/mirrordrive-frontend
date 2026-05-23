@@ -42,16 +42,16 @@ export const MirrorFilters = ({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">
-              All Status ({Object.values(statusCounts).reduce((a, b) => a + b, 0)})
+              All statuses ({Object.values(statusCounts).reduce((a, b) => a + b, 0)})
             </SelectItem>
             <SelectItem value="downloading">
               Downloading ({statusCounts.downloading || 0})
             </SelectItem>
             <SelectItem value="completed">
-              Completed ({statusCounts.completed || 0})
+              Done ({statusCounts.completed || 0})
             </SelectItem>
             <SelectItem value="queued">
-              Queued ({statusCounts.queued || 0})
+              Waiting ({statusCounts.queued || 0})
             </SelectItem>
             <SelectItem value="failed">
               Failed ({statusCounts.failed || 0})
@@ -64,7 +64,7 @@ export const MirrorFilters = ({
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
+            <SelectItem value="all">All types</SelectItem>
             <SelectItem value="video">Video</SelectItem>
             <SelectItem value="audio">Audio</SelectItem>
             <SelectItem value="document">Document</SelectItem>

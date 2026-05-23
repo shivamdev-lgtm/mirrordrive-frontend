@@ -9,8 +9,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LogOut, Search } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { CircularSpinner } from "./ui/circular-progress";
 import { Logo } from "./Logo";
+import { Skeleton } from "./ui/skeleton";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   useGetUserMirrors,
@@ -18,6 +18,7 @@ import {
 } from "@/api/useGetUserMirrors";
 import { useNavigate } from "react-router-dom";
 import { humanFileSize, timeAgo } from "@/lib/utils";
+import { formatStatus } from "@/lib/status";
 
 export const Header = () => {
   const { isAuthenticated, loginWithRedirect, isLoading, user, logout } =
@@ -75,7 +76,7 @@ export const Header = () => {
             <input
               ref={searchInputRef}
               type="text"
-              placeholder="Search mirrors..."
+              placeholder="Search downloads..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsFocused(true)}
@@ -87,9 +88,12 @@ export const Header = () => {
           {isFocused && (
             <ul className="absolute z-50 w-full mt-1 max-h-60 overflow-y-auto bg-card border border-border rounded-lg shadow-lg">
               {isSearchLoading ? (
-                <li className="px-4 py-2 flex justify-center">
-                  <CircularSpinner size={20} strokeWidth={2} />
-                </li>
+                [0, 1, 2].map((item) => (
+                  <li key={item} className="px-4 py-3 border-b last:border-b-0">
+                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="mt-2 h-3 w-3/5" />
+                  </li>
+                ))
               ) : data?.data.mirrors?.length ? (
                 data.data.mirrors.map((mirror) => (
                   <li
@@ -106,8 +110,8 @@ export const Header = () => {
                         {mirror.name}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {mirror.status.toUpperCase()} •{" "}
-                        {humanFileSize(mirror.size_bytes)} •{" "}
+                        {formatStatus(mirror.status)} -{" "}
+                        {humanFileSize(mirror.size_bytes)} -{" "}
                         {timeAgo(mirror.created_at_utc)}
                       </p>
                     </div>
@@ -127,7 +131,7 @@ export const Header = () => {
         {/* User Auth */}
         <div className="flex items-center gap-4">
           {isLoading ? (
-            <CircularSpinner size={32} strokeWidth={8} />
+            <Skeleton className="h-8 w-8 rounded-full" />
           ) : isAuthenticated ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

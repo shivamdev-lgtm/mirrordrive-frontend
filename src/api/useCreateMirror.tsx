@@ -26,13 +26,15 @@ export function useEnqueueMirrorMutation(
   const queryClient = useQueryClient();
 
   return useMutation<MirrorResponse, AxiosError, MirrorRequest>({
+    ...options,
     mutationFn: async (data: MirrorRequest) => {
       const res = await privateAxios.postForm<MirrorResponse>("/mirror", data);
       return res.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["mirrors"] });
+    onSuccess: async (data, variables, context) => {
+      await queryClient.invalidateQueries({ queryKey: ["mirrors"] });
+      await queryClient.refetchQueries({ queryKey: ["mirrors"], type: "active" });
+      await options.onSuccess?.(data, variables, context);
     },
-    ...options,
   });
 }

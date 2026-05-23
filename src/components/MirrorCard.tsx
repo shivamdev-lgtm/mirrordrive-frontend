@@ -1,154 +1,111 @@
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Share2, Trash2, FileText, MoreVertical } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Copy, ExternalLink, FileText, MoreVertical, Share2 } from "lucide-react";
 import { Mirror, TaskStatus } from "@/models/Mirror";
-import { Link, useNavigate } from "react-router-dom";
 import { humanFileSize, timeAgo } from "@/lib/utils";
+import {
+  formatStatus,
+  getProgressPercent,
+  getStatusBadgeClass,
+  isActiveMirror,
+} from "@/lib/status";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@radix-ui/react-dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
-// const getTypeIcon = (type: TaskType) => {
-//   switch (type) {
-//     case "video":
-//       return <Film className="h-4 w-4" />;
-//     case "audio":
-//       return <Music className="h-4 w-4" />;
-//     case "document":
-//       return <FileText className="h-4 w-4" />;
-//     case "archive":
-//       return <Archive className="h-4 w-4" />;
-//     default:
-//       return <FileText className="h-4 w-4" />;
-//   }
-// };
+export const MirrorCard = ({ mirror }: { mirror: Mirror }) => {
+  const { toast } = useToast();
+  const progress = getProgressPercent(mirror);
 
-const getStatusColor = (status: TaskStatus) => {
-  switch (status) {
-    case TaskStatus.Completed:
-      return "text-success";
-    case TaskStatus.Downloading:
-      return "text-info";
-    case TaskStatus.Failed:
-      return "text-destructive";
-    case TaskStatus.Queued:
-      return "text-warning";
-    default:
-      return "text-muted-foreground";
-  }
-};
-
-export const MirrorCard = ({
-  mirror: { task_id, name, size_bytes, status, created_at_utc, upload_url },
-}: {
-  mirror: Mirror;
-}) => {
-  const navigate = useNavigate();
-  const { toast, dismiss: dismissToast } = useToast();
-
-  const handleCopyLink = () => {
-    if (upload_url) {
-      navigator.clipboard.writeText(upload_url);
-
-      const { id } = toast({
-        title: "Link Copied",
-        description: "The shareable link has been copied to your clipboard.",
-      });
-
-      setTimeout(() => {
-        dismissToast(id);
-      }, 5000);
-    }
+  const handleCopyLink = async () => {
+    if (!mirror.upload_url) return;
+    await navigator.clipboard.writeText(mirror.upload_url);
+    toast({
+      title: "Link copied",
+      description: "Link copied to clipboard.",
+    });
   };
 
   return (
-    <Card className="glass glass-hover transition-smooth p-4 space-y-4 cursor-pointer">
-      <div className="flex items-start justify-between">
-        <div className="flex items-start gap-3 flex-1 min-w-0">
-          <div className="p-2 rounded-lg bg-secondary/50">
-            <FileText className="h-4 w-4" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-foreground truncate overflow-hidden whitespace-nowrap">
-              {name ?? "Untitled Task"}
-            </h3>
-            <div className="flex items-center gap-2 mt-1">
-              <Badge variant="secondary" className="text-xs">
-                {"Folder"}
-              </Badge>
-              <span className="text-xs text-muted-foreground">
-                {humanFileSize(size_bytes)}
-              </span>
-              <span className="text-xs text-muted-foreground">•</span>
-              <span className="text-xs text-muted-foreground">
-                {timeAgo(created_at_utc)}
-              </span>
-            </div>
+    <Card className="group overflow-hidden p-0 hover:border-border-default hover:bg-surface-3">
+      <div className="flex items-start gap-3 p-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-text-secondary group-hover:text-foreground">
+          <FileText className="h-5 w-5" />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <Link
+            to={`/mirrors/${mirror.task_id}`}
+            className="block truncate text-sm font-semibold text-foreground hover:text-primary"
+            title={mirror.name}
+          >
+            {mirror.name || "Untitled download"}
+          </Link>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+            <span className="font-mono tabular">{humanFileSize(mirror.size_bytes)}</span>
+            <span>•</span>
+            <span>{timeAgo(mirror.created_at_utc)}</span>
           </div>
         </div>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="relative h-8 w-8 rounded-full glass-hover"
-            >
+            <Button variant="ghost" size="icon" aria-label="Download actions">
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-
-          <DropdownMenuContent className="glass border-white/10" align="end">
-            {/* Delete */}
-            <DropdownMenuItem
-              onClick={() => {}}
-              className="p-2 flex gap-2 items-center text-destructive hover:bg-destructive/20 focus:bg-destructive/20"
-            >
-              <Trash2 className="h-3 w-3" />
-              <span>Delete</span>
+          <DropdownMenuContent align="end" className="border-border-subtle bg-surface-3">
+            <DropdownMenuItem asChild>
+              <Link to={`/mirrors/${mirror.task_id}`}>
+                <ExternalLink className="mr-2 h-4 w-4" />
+                View details
+              </Link>
             </DropdownMenuItem>
-
-            {/* Share */}
-            {upload_url && (
-              <DropdownMenuItem
-                onClick={handleCopyLink}
-                className="p-2 flex gap-2 items-center text-success hover:bg-white/10 focus:bg-white/10"
-              >
-                <Share2 className="h-3 w-3" />
-                <span>Share</span>
+            {mirror.upload_url && (
+              <DropdownMenuItem onClick={handleCopyLink}>
+                <Share2 className="mr-2 h-4 w-4" />
+                Copy Drive link
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className={`text-sm font-medium ${getStatusColor(status)}`}>
-            {status?.charAt(0).toUpperCase() + status?.slice(1) || "Queued"}
-          </span>
+      <div className="space-y-3 border-t border-border-subtle p-4 pt-3">
+        <div className="flex items-center justify-between gap-3">
+          <Badge className={cn("capitalize", getStatusBadgeClass(mirror.status))}>
+            {formatStatus(mirror.status)}
+          </Badge>
+          {isActiveMirror(mirror.status) && (
+            <span className="font-mono text-xs tabular text-text-secondary">
+              {progress.toFixed(1)}%
+            </span>
+          )}
         </div>
 
-        <div className="flex gap-2 w-full">
-          <Link
-            to={`/mirrors/${task_id}`}
-            className="w-full transition-smooth flex justify-center items-center p-2 rounded-md border border-border hover:bg-accent/80 text-foreground font-medium"
-          >
-            <FileText className="h-4 w-4 mr-2" />
-            View Details
-          </Link>
-          {status === TaskStatus.Completed && upload_url && (
-            <Link
-              to={upload_url}
-              target="_blank"
-              className="w-full transition-smooth flex justify-center p-2 rounded-md bg-accent text-white font-medium"
-            >
-              Google Drive
-            </Link>
+        {mirror.status !== TaskStatus.Completed && mirror.status !== TaskStatus.Failed && (
+          <Progress value={progress} aria-label={`${formatStatus(mirror.status)} progress`} />
+        )}
+
+        <div className="flex gap-2">
+          <Button asChild variant="secondary" size="sm" className="flex-1">
+            <Link to={`/mirrors/${mirror.task_id}`}>Details</Link>
+          </Button>
+          {mirror.status === TaskStatus.Completed && mirror.upload_url && (
+            <Button asChild size="sm" className="flex-1">
+              <a href={mirror.upload_url} target="_blank" rel="noopener noreferrer">
+                <Copy className="h-4 w-4" />
+                Drive
+              </a>
+            </Button>
           )}
         </div>
       </div>
