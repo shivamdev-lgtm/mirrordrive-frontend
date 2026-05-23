@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Mirror, PostDownloadTask, TaskStatus } from "@/models/Mirror";
@@ -205,9 +204,6 @@ export const DashboardCommandCenter = ({
           <CheckCircle className="h-4 w-4 text-success" />
           Progress updates in real time.
         </div>
-        <Button asChild size="sm" variant="secondary">
-          <Link to="/mirrors">View all downloads</Link>
-        </Button>
       </div>
     </section>
   );

@@ -70,7 +70,14 @@ export const Settings = () => {
           <LifeBuoy className="mb-4 h-5 w-5 text-primary" />
           <h2 className="font-semibold">Support</h2>
           <p className="mt-2 text-sm text-text-secondary">
-            Need help? Contact support@mirrordrive.xyz.
+            Need help? Contact{" "}
+            <a
+              href="mailto:support@mirrordrive.xyz"
+              className="font-medium text-primary underline-offset-4 transition-smooth hover:underline"
+            >
+              support@mirrordrive.xyz
+            </a>
+            .
           </p>
         </Card>
       </div>

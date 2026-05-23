@@ -140,9 +140,6 @@ export const DashboardOperationsSurface = ({
               <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-medium text-text-secondary">
                 Latest 8
               </span>
-              <Button asChild size="sm" variant="secondary">
-                <Link to="/mirrors">View history</Link>
-              </Button>
             </div>
           </div>
 
@@ -225,6 +222,12 @@ export const DashboardOperationsSurface = ({
                 </div>
               </div>
             )}
+
+            <div className="flex justify-end pt-1">
+              <Button asChild size="sm" variant="secondary">
+                <Link to="/mirrors">View all downloads</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
