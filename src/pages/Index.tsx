@@ -4,12 +4,15 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { RazorpayOrderOptions, useRazorpay } from "react-razorpay";
 import {
   ArrowRight,
+  BriefcaseBusiness,
   CheckCircle,
   Cloud,
   LockKeyhole,
+  Mail,
   RadioTower,
   ShieldCheck,
   Sparkles,
+  Users,
 } from "lucide-react";
 import { HomeHeader } from "@/components/HomeHeader";
 import { Footer } from "@/components/Footer";
@@ -62,6 +65,24 @@ const workspaceSignals = [
     title: "Google Drive delivery",
     description:
       "When a download finishes, your Google Drive link appears on the details page.",
+  },
+];
+
+const enterpriseFeatures = [
+  {
+    icon: RadioTower,
+    title: "Custom limits",
+    description: "Higher bandwidth plans for heavier mirror volume.",
+  },
+  {
+    icon: Users,
+    title: "Team setup",
+    description: "Workspace guidance for shared usage and onboarding.",
+  },
+  {
+    icon: Cloud,
+    title: "Drive assistance",
+    description: "Help shaping the right Google Drive delivery setup.",
   },
 ];
 
@@ -353,37 +374,61 @@ export const Index = () => {
               ))}
 
             {!isPlansLoading && (
-              <Card className="relative min-h-80 overflow-hidden border-primary/25 bg-surface-2 p-0">
+              <Card className="relative overflow-hidden border-primary/25 bg-surface-2 p-0 md:col-span-2 xl:col-span-3">
                 <div className="absolute inset-0 hero-radial-glow opacity-60" />
-                <CardHeader className="relative">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                    <RadioTower className="h-5 w-5" />
+                <div className="absolute inset-0 bg-dot-pattern opacity-25" />
+                <div className="relative grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.3fr)_auto] lg:items-center">
+                  <div className="flex min-w-0 gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                      <BriefcaseBusiness className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <Badge className="mb-3 bg-primary/15 text-primary">
+                        Enterprise
+                      </Badge>
+                      <CardTitle className="text-2xl">Need more?</CardTitle>
+                      <CardDescription className="mt-2 max-w-xl text-sm leading-6">
+                        For larger download needs, reach out and we'll set up a
+                        custom MirrorDrive plan around your workflow.
+                      </CardDescription>
+                    </div>
                   </div>
-                  <CardTitle>Need more?</CardTitle>
-                  <CardDescription>
-                    For larger download needs, reach out and we'll set up a
-                    custom plan.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="relative flex flex-col gap-5">
-                  <div className="space-y-3 text-sm text-text-secondary">
-                    {[
-                      "Custom download limits",
-                      "Team setup assistance",
-                      "Google Drive setup help",
-                    ].map((item) => (
-                      <div key={item} className="flex items-start gap-2">
-                        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        <span>{item}</span>
+
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {enterpriseFeatures.map((item) => (
+                      <div
+                        key={item.title}
+                        className="rounded-2xl border border-border-subtle bg-surface-1/85 p-4"
+                      >
+                        <item.icon className="mb-3 h-5 w-5 text-primary" />
+                        <h3 className="text-sm font-semibold">{item.title}</h3>
+                        <p className="mt-1 text-xs leading-5 text-text-secondary">
+                          {item.description}
+                        </p>
                       </div>
                     ))}
                   </div>
-                  <Button asChild className="mt-auto w-full">
-                    <a href="mailto:support@mirrordrive.xyz">
-                      Contact support
-                    </a>
-                  </Button>
-                </CardContent>
+
+                  <div className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface-1/85 p-4 sm:flex-row sm:items-center sm:justify-between lg:min-w-56 lg:flex-col lg:items-stretch lg:border-y-0 lg:border-l lg:border-r-0 lg:bg-transparent lg:py-1 lg:pl-6 lg:pr-0">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold">Custom quote</p>
+                        <p className="mt-1 text-xs leading-5 text-text-secondary">
+                          We'll shape a plan around your usage.
+                        </p>
+                      </div>
+                    </div>
+                    <Button asChild className="w-full lg:w-auto">
+                      <a href="mailto:support@mirrordrive.xyz">
+                        <Mail className="h-4 w-4" />
+                        Contact support
+                      </a>
+                    </Button>
+                  </div>
+                </div>
               </Card>
             )}
           </div>
